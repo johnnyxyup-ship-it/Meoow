@@ -25,6 +25,16 @@ jobs:
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
 
+      - name: Inspect uploaded source archive
+        shell: bash
+        run: |
+          echo '--- ZIP ENTRIES ---'
+          unzip -Z1 'godforged-source (6).zip' | head -n 160
+          echo '--- EXTRACTED FILES ---'
+          mkdir -p "$RUNNER_TEMP/godforged-source"
+          unzip -q 'godforged-source (6).zip' -d "$RUNNER_TEMP/godforged-source"
+          find "$RUNNER_TEMP/godforged-source" -maxdepth 7 -type f | sort | head -n 160
+
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
