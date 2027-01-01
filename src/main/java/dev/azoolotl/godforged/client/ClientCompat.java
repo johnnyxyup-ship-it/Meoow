@@ -1,6 +1,7 @@
 package dev.azoolotl.godforged.client;
 
 import net.minecraft.client.world.ClientWorld;
+import net.minecraft.entity.EntityPose;
 import net.minecraft.particle.ParticleEffect;
 
 /** Client-side API calls that differ between 1.21.x mappings, isolated in one place. */
@@ -9,7 +10,7 @@ public final class ClientCompat {
 
     /** Client-local elytra flight pose (sets/clears the gliding flag on the client entity only). */
     public static void setGliding(net.minecraft.entity.LivingEntity e, boolean on) {
-        if (on) e.setPose(EntityPose.FALL_FLYING);
+        if (on) e.setPose(EntityPose.GLIDING);
         else e.stopGliding();
     }
 
