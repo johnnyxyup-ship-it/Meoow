@@ -139,13 +139,23 @@ jobs:
 
           # Dragon breath needs a concrete ParticleEffect, not the ParticleType.
           add_import("effect/GemFx.java", "import net.minecraft.particle.ParticleEffect;", "import net.minecraft.particle.DragonBreathParticleEffect;")
-          patch("effect/GemFx.java", [
-              ("ParticleTypes.DRAGON_BREATH", "DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0f)")
-          ])
+          def dragon_breath_effect(rel):
+              path = root / rel
+              text = path.read_text()
+              effect = "DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0f)"
+              nested = "DragonBreathParticleEffect.of(" + effect + ", 1.0f)"
+              while nested in text:
+                  text = text.replace(nested, effect)
+              marker = "__GODFORGED_DRAGON_BREATH_EFFECT__"
+              text = text.replace(effect, marker)
+              text = text.replace("ParticleTypes.DRAGON_BREATH", effect)
+              text = text.replace(marker, effect)
+              path.write_text(text)
+              print("Normalized dragon breath effect in " + rel)
+
+          dragon_breath_effect("effect/GemFx.java")
           add_import("ability/KragonAbilities.java", "import net.minecraft.particle.ParticleTypes;", "import net.minecraft.particle.DragonBreathParticleEffect;")
-          patch("ability/KragonAbilities.java", [
-              ("ParticleTypes.DRAGON_BREATH", "DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0f)")
-          ])
+          dragon_breath_effect("ability/KragonAbilities.java")
 
           patch("effect/Props3D.java", [
               ("1.3f * (1f - phase)", "1.3f * (1f - (float) phase)")
