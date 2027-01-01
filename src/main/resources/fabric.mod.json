@@ -1,17 +1,23 @@
 {
   "schemaVersion": 1,
-  "id": "meoow",
-  "version": "1.0.0",
-  "name": "Meoow",
-  "description": "A Fabric mod for Minecraft 1.21.11.",
+  "id": "godforged",
+  "version": "${version}",
+  "name": "GODFORGED",
+  "description": "Six divine gems with devastating, server-authoritative abilities for competitive SMP play.",
+  "authors": ["GODFORGED"],
+  "license": "MIT",
+  "icon": "assets/godforged/icon.png",
   "environment": "*",
   "entrypoints": {
-    "main": [
-      "com.johnnyxyup.meoow.Meoow"
-    ]
+    "main": ["dev.azoolotl.godforged.GodForged"],
+    "client": ["dev.azoolotl.godforged.client.GodForgedClient"]
   },
+  "mixins": [
+    "godforged.mixins.json",
+    { "config": "godforged.client.mixins.json", "environment": "client" }
+  ],
   "depends": {
-    "fabricloader": ">=0.20.1",
+    "fabricloader": ">=0.18.0",
     "minecraft": "~1.21.11",
     "java": ">=21",
     "fabric-api": "*"

@@ -1,0 +1,3 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["GOG","ONO","GOG"],
+ "key":{"G":"minecraft:gold_block","O":"minecraft:obsidian","N":"minecraft:nether_star"},
+ "result":{"id":"godforged:ritual_core","count":1}}
