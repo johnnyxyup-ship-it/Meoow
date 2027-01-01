@@ -43,7 +43,7 @@ public final class Targeting {
     public static List<LivingEntity> nearby(ServerPlayerEntity owner, Vec3d center, double radius) {
         Box box = Box.of(center, radius * 2, radius * 2, radius * 2);
         List<LivingEntity> list = new ArrayList<>(Compat.world(owner).getEntitiesByClass(LivingEntity.class, box,
-                e -> valid(owner, e) && e.getPos().add(0, e.getHeight() * 0.5, 0).squaredDistanceTo(center) <= radius * radius));
+                e -> valid(owner, e) && e.getEntityPos().add(0, e.getHeight() * 0.5, 0).squaredDistanceTo(center) <= radius * radius));
         list.sort(Comparator.comparingDouble(e -> e.squaredDistanceTo(center)));
         return list;
     }
@@ -59,7 +59,7 @@ public final class Targeting {
         Vec3d look = p.getRotationVector();
         LivingEntity best = null;
         double bestScore = -10;
-        for (LivingEntity e : nearby(p, p.getPos(), range)) {
+        for (LivingEntity e : nearby(p, p.getEntityPos(), range)) {
             Vec3d to = e.getEyePos().subtract(eye);
             double d = to.length();
             if (d < 0.01) continue;
@@ -70,7 +70,7 @@ public final class Targeting {
                 best = e;
             }
         }
-        return best != null ? best : nearest(p, p.getPos(), Math.min(range, 12));
+        return best != null ? best : nearest(p, p.getEntityPos(), Math.min(range, 12));
     }
 
     /** Point the player is looking at (block hit) or {@code dist} blocks ahead. */
@@ -79,6 +79,6 @@ public final class Targeting {
         Vec3d end = eye.add(p.getRotationVector().multiply(dist));
         HitResult h = Compat.world(p).raycast(new RaycastContext(eye, end,
                 RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
-        return h.getType() == HitResult.Type.MISS ? end : h.getPos();
+        return h.getType() == HitResult.Type.MISS ? end : h.getEntityPos();
     }
 }

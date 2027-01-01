@@ -56,13 +56,13 @@ public final class ShogunAbilities {
             if (t < WINDUP) { // the blade is half drawn: a thin red glint runs along the path
                 Vec3d eye = p.getEyePos();
                 Fx.line(w, ParticleTypes.CRIT, eye, eye.add(dir.multiply(MAX)), 1.2);
-                Fx.burst(w, ParticleTypes.CRIMSON_SPORE, p.getPos().add(0, 1, 0), 3, 0.4, 0.02);
-                if (t == 0) Compat.sound(w, p.getPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.4f, 0.6f);
+                Fx.burst(w, ParticleTypes.CRIMSON_SPORE, p.getEntityPos().add(0, 1, 0), 3, 0.4, 0.02);
+                if (t == 0) Compat.sound(w, p.getEntityPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.4f, 0.6f);
                 return false;
             }
             int d = t - WINDUP;
             if (d == 0) {
-                from = p.getPos();
+                from = p.getEntityPos();
                 to = from.add(dir.multiply(freeDistance(p, w)));
                 Flags.of(p.getUuid()).untouchableUntil = Flags.tick + DASH_TICKS + 6;
                 Flags.of(p.getUuid()).noFallUntil = Flags.tick + 40;
@@ -80,23 +80,23 @@ public final class ShogunAbilities {
                     Combat.hit(p, e, 20f);
                     Combat.knock(e, a, 0.6, 0.35, dir);
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 30, 1, false, true, true));
-                    Fx.burst(w, ParticleTypes.SWEEP_ATTACK, e.getPos().add(0, e.getHeight() * 0.5, 0), 3, 0.3, 0.0);
-                    Compat.sound(w, e.getPos(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.2f, 0.8f);
+                    Fx.burst(w, ParticleTypes.SWEEP_ATTACK, e.getEntityPos().add(0, e.getHeight() * 0.5, 0), 3, 0.3, 0.0);
+                    Compat.sound(w, e.getEntityPos(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.2f, 0.8f);
                 }
                 return false;
             }
             // the cuts land a moment after the blade passes: a crossing slash on every victim
             for (UUID u : hit) {
                 if (w.getEntity(u) instanceof LivingEntity e && e.isAlive()) {
-                    Vec3d c = e.getPos().add(0, e.getHeight() * 0.5, 0);
+                    Vec3d c = e.getEntityPos().add(0, e.getHeight() * 0.5, 0);
                     Fx.line(w, ParticleTypes.CRIT, c.add(-1, 1, -1), c.add(1, -1, 1), 0.3);
                     Fx.line(w, ParticleTypes.CRIT, c.add(1, 1, -1), c.add(-1, -1, 1), 0.3);
                     Combat.hit(p, e, 8f);
                     Compat.sound(w, c, SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 1.0f, 1.3f);
                 }
             }
-            if (!hit.isEmpty()) CameraFx.shake(w, p.getPos(), 20, 0.5f, 5, 0f);
-            Compat.sound(w, p.getPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.0f, 1.2f); // the blade slides home
+            if (!hit.isEmpty()) CameraFx.shake(w, p.getEntityPos(), 20, 0.5f, 5, 0f);
+            Compat.sound(w, p.getEntityPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.0f, 1.2f); // the blade slides home
             return true;
         }
 
@@ -104,10 +104,10 @@ public final class ShogunAbilities {
         private double freeDistance(ServerPlayerEntity p, ServerWorld w) {
             double best = MAX;
             for (double h : new double[]{0.2, 1.7}) {
-                Vec3d s = p.getPos().add(0, h, 0);
+                Vec3d s = p.getEntityPos().add(0, h, 0);
                 HitResult r = w.raycast(new RaycastContext(s, s.add(dir.multiply(MAX + 0.6)),
                         RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
-                if (r.getType() != HitResult.Type.MISS) best = Math.min(best, Math.max(0, r.getPos().distanceTo(s) - 0.6));
+                if (r.getType() != HitResult.Type.MISS) best = Math.min(best, Math.max(0, r.getEntityPos().distanceTo(s) - 0.6));
             }
             return best;
         }
@@ -116,7 +116,7 @@ public final class ShogunAbilities {
     // ===================================================================== CRIMSON TEMPEST
 
     public static boolean crimsonTempest(ServerPlayerEntity p) {
-        if (Targeting.nearby(p, p.getPos(), 7).isEmpty()) {
+        if (Targeting.nearby(p, p.getEntityPos(), 7).isEmpty()) {
             Msg.bar(p, "No enemies in range.");
             return false;
         }
@@ -136,7 +136,7 @@ public final class ShogunAbilities {
         @Override
         protected boolean step(ServerPlayerEntity p, int t) {
             ServerWorld w = Compat.world(p);
-            Vec3d c = p.getPos();
+            Vec3d c = p.getEntityPos();
             if (t == 0) {
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, SPIN + 10, 1, true, false, true));
                 Compat.sound(w, c, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.6f, 0.5f);
@@ -154,7 +154,7 @@ public final class ShogunAbilities {
                     Compat.sound(w, c, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.2f, 0.8f + (t % 16) * 0.02f);
                     for (LivingEntity e : Targeting.nearby(p, c, RADIUS)) {
                         Combat.hit(p, e, 7f);
-                        Vec3d pull = c.subtract(e.getPos()).multiply(0.12, 0, 0.12); // drag them into the blades
+                        Vec3d pull = c.subtract(e.getEntityPos()).multiply(0.12, 0, 0.12); // drag them into the blades
                         Compat.launch(e, new Vec3d(pull.x, 0.1, pull.z));
                     }
                 }

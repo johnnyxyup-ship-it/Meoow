@@ -53,9 +53,9 @@ public final class MirageClones {
     /** A decoy that dies (or times out) dissolves into mirror shards: no death, no drops, the copied gear never reaches the ground. */
     public static void pop(Entity e) {
         if (e.getEntityWorld() instanceof ServerWorld w) {
-            dev.azoolotl.godforged.effect.Props3D.shatter(w, e.getPos().add(0, 1, 0), "shard_mirage", 9, 0.3, 0.55f, 12);
-            Fx.burst(w, ParticleTypes.REVERSE_PORTAL, e.getPos().add(0, 1, 0), 14, 0.5, 0.3);
-            Compat.sound(w, e.getPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, 1.2f, 1.4f);
+            dev.azoolotl.godforged.effect.Props3D.shatter(w, e.getEntityPos().add(0, 1, 0), "shard_mirage", 9, 0.3, 0.55f, 12);
+            Fx.burst(w, ParticleTypes.REVERSE_PORTAL, e.getEntityPos().add(0, 1, 0), 14, 0.5, 0.3);
+            Compat.sound(w, e.getEntityPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, 1.2f, 1.4f);
         }
         unregister(e.getUuid());
         e.discard();

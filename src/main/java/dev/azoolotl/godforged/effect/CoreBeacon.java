@@ -34,7 +34,7 @@ public final class CoreBeacon {
             for (ServerWorld w : server.getWorlds()) {
                 Entity e = w.getEntity(id);
                 if (e == null) continue;
-                Vec3d at = e.getPos().add(0, 0.4, 0);
+                Vec3d at = e.getEntityPos().add(0, 0.4, 0);
                 Fx.pillar(w, ParticleTypes.END_ROD, at, 7, 0.9);
                 Fx.burst(w, ParticleTypes.WAX_ON, at.add(0, 0.5, 0), 6, 0.35, 0.05);
                 if (tick % 40 == 0) {

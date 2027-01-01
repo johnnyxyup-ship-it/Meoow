@@ -68,7 +68,7 @@ public final class ChronosAbilities {
                     if (e instanceof PlayerEntity) { // a player's movement is simulated by their own client, so add a light slow
                         e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 14, 0, false, false, false));
                     }
-                    Fx.burst(w, ParticleTypes.ENCHANT, e.getPos().add(0, e.getHeight() * 0.6, 0), 6, 0.35, 0.3);
+                    Fx.burst(w, ParticleTypes.ENCHANT, e.getEntityPos().add(0, e.getHeight() * 0.6, 0), 6, 0.35, 0.3);
                 }
             }
             // the grand clock itself is a 3D model (Props3D); here only the edge of the slowed zone is marked
@@ -95,7 +95,7 @@ public final class ChronosAbilities {
                 continue;
             }
             ArrayDeque<Snap> h = HISTORY.computeIfAbsent(p.getUuid(), k -> new ArrayDeque<>());
-            h.addLast(new Snap(Flags.tick, Compat.world(p).getRegistryKey(), p.getPos(), p.getYaw(), p.getPitch(), p.getHealth()));
+            h.addLast(new Snap(Flags.tick, Compat.world(p).getRegistryKey(), p.getEntityPos(), p.getYaw(), p.getPitch(), p.getHealth()));
             while (!h.isEmpty() && Flags.tick - h.peekFirst().tick() > HISTORY_TICKS) h.pollFirst();
         }
     }
@@ -120,7 +120,7 @@ public final class ChronosAbilities {
             Msg.bar(p, "Not enough time to rewind yet.");
             return false;
         }
-        Vec3d from = p.getPos();
+        Vec3d from = p.getEntityPos();
         Vec3d to = target.pos();
         // afterimage trail + time rings at both ends
         Fx.line(w, ParticleTypes.WAX_ON, from.add(0, 1, 0), to.add(0, 1, 0), 0.6);

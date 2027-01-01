@@ -47,7 +47,7 @@ public final class UmbraAbilities {
      */
     public static boolean step(ServerPlayerEntity p) {
         ServerWorld w = Compat.world(p);
-        Vec3d start = p.getPos();
+        Vec3d start = p.getEntityPos();
         Vec3d eye = p.getEyePos();
         Vec3d look = p.getRotationVector();
         double eyeOffset = eye.y - start.y;
@@ -66,7 +66,7 @@ public final class UmbraAbilities {
         Vec3d mid = start.add(dest).multiply(0.5);
         double reach = start.distanceTo(dest) / 2 + 3;
         for (LivingEntity e : Targeting.nearby(p, mid, reach)) {
-            Vec3d center = e.getPos().add(0, e.getHeight() * 0.5, 0);
+            Vec3d center = e.getEntityPos().add(0, e.getHeight() * 0.5, 0);
             if (segmentDistance(start.add(0, 1, 0), dest.add(0, 1, 0), center) > 2.1) continue;
             Combat.magic(p, e, 22f);
             if (!e.isAlive()) continue;
@@ -75,7 +75,7 @@ public final class UmbraAbilities {
             Vec3d dir = dest.subtract(start);
             Fx.slash(w, ParticleTypes.WITCH, center, dir, 2.4, 16);
             Fx.burst(w, ParticleTypes.LARGE_SMOKE, center, 14, 0.5, 0.08);
-            Compat.sound(w, e.getPos(), SoundEvents.ENTITY_PHANTOM_BITE, 1.2f, 0.7f);
+            Compat.sound(w, e.getEntityPos(), SoundEvents.ENTITY_PHANTOM_BITE, 1.2f, 0.7f);
         }
 
         // the trail: smoke, a violet seam, and an afterimage that lingers for a second and a half
@@ -150,7 +150,7 @@ public final class UmbraAbilities {
         @Override
         protected boolean step(ServerPlayerEntity p, int t) {
             ServerWorld w = Compat.world(p);
-            Vec3d c = p.getPos();
+            Vec3d c = p.getEntityPos();
             if (t == 0) {
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, DURATION, 0, false, false, true));
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, DURATION, 1, false, false, true));
@@ -181,7 +181,7 @@ public final class UmbraAbilities {
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 30, 0, false, false, true));
                     if (t % 10 == 0) {
                         Combat.magic(p, e, 2.5f); // the dark gnaws, ignoring armour
-                        Fx.burst(w, ParticleTypes.LARGE_SMOKE, e.getPos().add(0, e.getHeight() * 0.5, 0), 6, 0.35, 0.03);
+                        Fx.burst(w, ParticleTypes.LARGE_SMOKE, e.getEntityPos().add(0, e.getHeight() * 0.5, 0), 6, 0.35, 0.03);
                     }
                 }
             }
@@ -190,7 +190,7 @@ public final class UmbraAbilities {
 
         private void collapse(ServerPlayerEntity p, ServerWorld w, Vec3d c) {
             for (LivingEntity e : Targeting.nearby(p, c, RADIUS + 2)) {
-                Vec3d to = c.add(0, 1, 0).subtract(e.getPos());
+                Vec3d to = c.add(0, 1, 0).subtract(e.getEntityPos());
                 double d = to.length();
                 if (d > 0.5) Compat.launch(e, to.multiply(1.1 / d).add(0, 0.3, 0)); // dragged to the middle
                 Combat.magic(p, e, 20f);

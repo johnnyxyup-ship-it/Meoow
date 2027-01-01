@@ -45,7 +45,7 @@ public final class GlaciesAbilities {
     // ===================================================================== ABSOLUTE ZERO
 
     public static boolean zero(ServerPlayerEntity p) {
-        if (Targeting.nearby(p, p.getPos(), 12).isEmpty()) {
+        if (Targeting.nearby(p, p.getEntityPos(), 12).isEmpty()) {
             Msg.bar(p, "No enemies in range.");
             return false;
         }
@@ -65,7 +65,7 @@ public final class GlaciesAbilities {
         @Override
         protected boolean step(ServerPlayerEntity p, int t) {
             ServerWorld w = Compat.world(p);
-            Vec3d c = p.getPos();
+            Vec3d c = p.getEntityPos();
             if (t < CHARGE) {
                 if (t == 0) Compat.sound(w, c, SoundEvents.BLOCK_POWDER_SNOW_BREAK, 1.8f, 0.5f);
                 if (t % 2 == 0) {
@@ -84,8 +84,8 @@ public final class GlaciesAbilities {
                 e.setFrozenTicks(280);
                 e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100, 3, false, true, true));
                 if (sealed++ < 8) encase(w, e, 100);
-                Fx.debris(w, Blocks.PACKED_ICE.getDefaultState(), e.getPos().add(0, e.getHeight() * 0.5, 0), 22, 0.8);
-                Fx.burst(w, ParticleTypes.SNOWFLAKE, e.getPos().add(0, e.getHeight() * 0.5, 0), 20, 0.5, 0.05);
+                Fx.debris(w, Blocks.PACKED_ICE.getDefaultState(), e.getEntityPos().add(0, e.getHeight() * 0.5, 0), 22, 0.8);
+                Fx.burst(w, ParticleTypes.SNOWFLAKE, e.getEntityPos().add(0, e.getHeight() * 0.5, 0), 20, 0.5, 0.05);
             }
             Wave.spawn(w, c.add(0, 0.2, 0), ParticleTypes.SNOWFLAKE, RADIUS, 10, 0);
             Wave.spawn(w, c.add(0, 0.2, 0), ParticleTypes.END_ROD, RADIUS * 0.8, 9, 1);
@@ -122,7 +122,7 @@ public final class GlaciesAbilities {
         @Override
         protected boolean step(ServerPlayerEntity p, int t) {
             ServerWorld w = Compat.world(p);
-            Vec3d c = p.getPos();
+            Vec3d c = p.getEntityPos();
             if (t == 0) {
                 p.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, DURATION, 1, false, true, true));
                 Compat.sound(w, c, SoundEvents.ENTITY_PLAYER_HURT_FREEZE, 1.6f, 0.5f);
@@ -156,16 +156,16 @@ public final class GlaciesAbilities {
             if (t % 20 == 10) {
                 for (LivingEntity e : in) {
                     Combat.magic(p, e, 3.5f);
-                    Fx.burst(w, ParticleTypes.SNOWFLAKE, e.getPos().add(0, e.getHeight() * 0.5, 0), 8, 0.35, 0.03);
+                    Fx.burst(w, ParticleTypes.SNOWFLAKE, e.getEntityPos().add(0, e.getHeight() * 0.5, 0), 8, 0.35, 0.03);
                 }
             }
             if (t % 30 == 12 && !in.isEmpty()) { // an ice spear from the cloud deck onto a random enemy
                 LivingEntity e = in.get(ThreadLocalRandom.current().nextInt(in.size()));
-                Vec3d at = e.getPos();
+                Vec3d at = e.getEntityPos();
                 Fx.line(w, ParticleTypes.END_ROD, at.add(0, 20, 0), at.add(0, 1, 0), 0.6);
                 Fx.line(w, ParticleTypes.SNOWFLAKE, at.add(0.4, 20, 0), at.add(0, 1, 0), 0.9);
                 Combat.magic(p, e, 10f);
-                if (e.isAlive()) Combat.knock(e, p.getPos(), 0.4, 0.7, null);
+                if (e.isAlive()) Combat.knock(e, p.getEntityPos(), 0.4, 0.7, null);
                 Fx.debris(w, Blocks.PACKED_ICE.getDefaultState(), at.add(0, 0.5, 0), 24, 1.0);
                 Fx.burst(w, ParticleTypes.EXPLOSION, at.add(0, 0.8, 0), 1, 0, 0);
                 Wave.spawn(w, at.add(0, 0.15, 0), ParticleTypes.SNOWFLAKE, 3, 4, 0);

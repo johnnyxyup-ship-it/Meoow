@@ -37,13 +37,13 @@ public final class TempestAbilities {
      */
     public static void strike(ServerPlayerEntity p, LivingEntity e, float damage, double kbH, double kbV) {
         ServerWorld w = Compat.world(p);
-        Vec3d at = e.getPos();
+        Vec3d at = e.getEntityPos();
         Props3D.bolt(w, at); // a tall 3D lightning bolt for a few ticks
         Fx.burst(w, ParticleTypes.ELECTRIC_SPARK, at.add(0, 1, 0), 6, 0.5, 0.25);
         Compat.sound(w, at, SoundEvents.ENTITY_LIGHTNING_BOLT_IMPACT, 0.9f, 1.3f);
         Compat.sound(w, at, SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 0.7f, 1.0f + ThreadLocalRandom.current().nextFloat() * 0.4f);
         Combat.magic(p, e, damage);
-        if (e.isAlive() && kbH > 0) Combat.knock(e, p.getPos(), kbH, kbV, p.getRotationVector());
+        if (e.isAlive() && kbH > 0) Combat.knock(e, p.getEntityPos(), kbH, kbV, p.getRotationVector());
     }
 
     /** The storm cloud is a 3D model now (see Props3D); this only adds a few sparks under it. */
@@ -71,16 +71,16 @@ public final class TempestAbilities {
         protected boolean step(ServerPlayerEntity p, int t) {
             ServerWorld w = Compat.world(p);
             if (t == 0) {
-                Compat.sound(w, p.getPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 1.6f, 0.8f);
-                Wave.spawn(w, p.getPos().add(0, 0.2, 0), ParticleTypes.SOUL_FIRE_FLAME, RADIUS, 10, 0);
-                CameraFx.shake(w, p.getPos(), 28, 0.5f, 8, 0f);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 1.6f, 0.8f);
+                Wave.spawn(w, p.getEntityPos().add(0, 0.2, 0), ParticleTypes.SOUL_FIRE_FLAME, RADIUS, 10, 0);
+                CameraFx.shake(w, p.getEntityPos(), 28, 0.5f, 8, 0f);
             }
             if (t >= DURATION) return true;
-            Vec3d above = p.getPos().add(0, 7, 0);
+            Vec3d above = p.getEntityPos().add(0, 7, 0);
             if (t % 10 == 0) stormCloud(w, above, 3.5);                       // the storm hangs over the caster
-            if (t % 20 == 0) Wave.spawn(w, p.getPos().add(0, 0.2, 0), ParticleTypes.ELECTRIC_SPARK, RADIUS, 12, 0);
+            if (t % 20 == 0) Wave.spawn(w, p.getEntityPos().add(0, 0.2, 0), ParticleTypes.ELECTRIC_SPARK, RADIUS, 12, 0);
             if (t % 8 == 0) {
-                List<LivingEntity> near = new ArrayList<>(Targeting.nearby(p, p.getPos(), RADIUS));
+                List<LivingEntity> near = new ArrayList<>(Targeting.nearby(p, p.getEntityPos(), RADIUS));
                 Collections.shuffle(near);
                 for (int i = 0; i < Math.min(2, near.size()); i++) strike(p, near.get(i), 4.5f, 0.35, 0.25);
             }
@@ -91,7 +91,7 @@ public final class TempestAbilities {
     // ===================================================================== HEAVEN'S WRATH
 
     public static boolean wrath(ServerPlayerEntity p) {
-        List<UUID> targets = Targeting.nearby(p, p.getPos(), 16).stream().limit(8).map(LivingEntity::getUuid).collect(Collectors.toList());
+        List<UUID> targets = Targeting.nearby(p, p.getEntityPos(), 16).stream().limit(8).map(LivingEntity::getUuid).collect(Collectors.toList());
         if (targets.isEmpty()) {
             Msg.bar(p, "No enemies in range.");
             return false;
@@ -127,16 +127,16 @@ public final class TempestAbilities {
         protected boolean step(ServerPlayerEntity p, int t) {
             ServerWorld w = Compat.world(p);
             if (t == 0) {
-                Compat.sound(w, p.getPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 1.8f, 0.6f);
-                Compat.sound(w, p.getPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 1.4f, 1.6f);
-                stormCloud(w, p.getPos().add(0, 9, 0), 6.0);
-                CameraFx.shake(w, p.getPos(), 32, 0.6f, 10, 0f);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 1.8f, 0.6f);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 1.4f, 1.6f);
+                stormCloud(w, p.getEntityPos().add(0, 9, 0), 6.0);
+                CameraFx.shake(w, p.getEntityPos(), 32, 0.6f, 10, 0f);
             }
             if (t < MARK_TICKS && t % 4 == 0) { // marks: a closing ring and a thin beam over every victim
                 double r = 3.0 - 2.0 * t / MARK_TICKS;
                 for (UUID u : targets) {
                     if (w.getEntity(u) instanceof LivingEntity le && le.isAlive() && t % 8 == 0) {
-                        Props3D.decalRing(w, le.getPos(), "ring_tempest", (float) (r * 1.6 + 0.8), (float) (r * 1.6 + 0.2), 8, 2);
+                        Props3D.decalRing(w, le.getEntityPos(), "ring_tempest", (float) (r * 1.6 + 0.8), (float) (r * 1.6 + 0.2), 8, 2);
                     }
                 }
             }
@@ -147,11 +147,11 @@ public final class TempestAbilities {
                     Spear sp = new Spear();
                     sp.target = u;
                     sp.born = t;
-                    sp.prop = Props3D.strike(w, "spear_tempest", le.getPos().add(0, 24, 0));
-                    sp.ribbon = new Props3D.Trail(w, "mote_tempest", 5, 1, le.getPos().add(0, 24, 0));
+                    sp.prop = Props3D.strike(w, "spear_tempest", le.getEntityPos().add(0, 24, 0));
+                    sp.ribbon = new Props3D.Trail(w, "mote_tempest", 5, 1, le.getEntityPos().add(0, 24, 0));
                     spears.add(sp);
                 }
-                Compat.sound(w, p.getPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 1.2f, 1.4f);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_LIGHTNING_BOLT_THUNDER, 1.2f, 1.4f);
             }
             for (java.util.Iterator<Spear> it = spears.iterator(); it.hasNext(); ) {
                 Spear sp = it.next();
@@ -162,7 +162,7 @@ public final class TempestAbilities {
                     it.remove();
                     continue;
                 }
-                Vec3d aim = le.getPos().add(0, le.getHeight() * 0.5, 0);
+                Vec3d aim = le.getEntityPos().add(0, le.getHeight() * 0.5, 0);
                 if (k < 1f) { // homing fall: straight down at first, then onto the victim wherever it runs
                     Vec3d pos = aim.add(0, 24 * (1 - k) * (1 - k), 0);
                     sp.prop.aimUp(pos, new Vec3d(0, -1, 0), t * 12f, 2.7f, 1);
@@ -177,7 +177,7 @@ public final class TempestAbilities {
                         le.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, DEBUFF_TICKS, 0, false, true, true));
                         le.addStatusEffect(new StatusEffectInstance(StatusEffects.MINING_FATIGUE, DEBUFF_TICKS, 0, false, true, true));
                     }
-                    CameraFx.shake(w, le.getPos(), 24, 0.45f, 6, 0f);
+                    CameraFx.shake(w, le.getEntityPos(), 24, 0.45f, 6, 0f);
                 }
             }
             return strikes >= STRIKES && spears.isEmpty() && t >= MARK_TICKS + (STRIKES - 1) * INTERVAL + 8;

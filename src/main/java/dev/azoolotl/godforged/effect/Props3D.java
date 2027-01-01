@@ -550,7 +550,7 @@ public final class Props3D {
     public static void activation(ServerPlayerEntity p, String gem, int slot) {
         try {
             ServerWorld w = Compat.world(p);
-            Vec3d here = p.getPos();
+            Vec3d here = p.getEntityPos();
             switch (gem + ":" + slot) {
                 case "godforged:2" -> castCircle(w, here, "godforged", 4.6f, 90);
                 case "azure_void:1" -> rift(p, w, Targeting.focus(p, 26));
@@ -613,14 +613,14 @@ public final class Props3D {
 
     /** Two scythes cross in front of the caster, each followed by a crescent after-image; shadow wisps spiral up with ribbons behind them. */
     private static void umbraScythes(ServerPlayerEntity p, ServerWorld w) {
-        castCircle(w, p.getPos(), "umbra", 4.2f, 46);
-        Prop a = prop(w, "claw_umbra", p.getPos()), b = prop(w, "claw_umbra", p.getPos());
-        Prop ca = prop(w, "crescent_umbra", p.getPos()), cb = prop(w, "crescent_umbra", p.getPos());
+        castCircle(w, p.getEntityPos(), "umbra", 4.2f, 46);
+        Prop a = prop(w, "claw_umbra", p.getEntityPos()), b = prop(w, "claw_umbra", p.getEntityPos());
+        Prop ca = prop(w, "crescent_umbra", p.getEntityPos()), cb = prop(w, "crescent_umbra", p.getEntityPos());
         List<Prop> wisps = new ArrayList<>();
         List<Trail> trails = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            wisps.add(prop(w, "wisp_umbra", p.getPos()));
-            trails.add(new Trail(w, "mote_umbra", 4, 2, p.getPos()));
+            wisps.add(prop(w, "wisp_umbra", p.getEntityPos()));
+            trails.add(new Trail(w, "mote_umbra", 4, 2, p.getEntityPos()));
         }
         run(p, t -> {
             if (t > 36 || !p.isAlive()) {
@@ -634,7 +634,7 @@ public final class Props3D {
             }
             float k = ease(t / 14f), fade = t > 28 ? Math.max(0.01f, 1f - (t - 28) / 8f) : 1f;
             float grow = Math.min(1f, back(t / 7f));
-            Vec3d f = forward(p), at = p.getPos().add(0, 1.4, 0).add(f.multiply(1.8));
+            Vec3d f = forward(p), at = p.getEntityPos().add(0, 1.4, 0).add(f.multiply(1.8));
             float yaw = p.getYaw();
             float sweep = -62f + 124f * k;
             a.pose(at, yaw, 0, sweep, 2.2f * fade * grow, 1);                    // the scythes cross in front of the caster
@@ -644,7 +644,7 @@ public final class Props3D {
             cb.pose(at.add(0, 0.3, 0), yaw, 0, -lag + 55f, 2.5f * fade * Math.min(1f, t / 4f), 1);
             for (int i = 0; i < wisps.size(); i++) {
                 double ang = t * 0.4 + i * Math.PI / 2, r = 2.3 - t * 0.02;
-                Vec3d pos = p.getPos().add(Math.cos(ang) * r, 0.5 + t * 0.075 + 0.35 * i, Math.sin(ang) * r);
+                Vec3d pos = p.getEntityPos().add(Math.cos(ang) * r, 0.5 + t * 0.075 + 0.35 * i, Math.sin(ang) * r);
                 wisps.get(i).aimUp(pos, new Vec3d(-Math.sin(ang), 0.5, Math.cos(ang)), 0, 1.0f * fade, 1);
                 trails.get(i).update(pos, 0.9f * fade, 14f);
             }
@@ -654,7 +654,7 @@ public final class Props3D {
 
     /** Thorned tendrils whip up out of the ground in a spiral order around the caster, swaying like living things; wisps circle with ribbons. */
     private static void umbraTendrils(ServerPlayerEntity p, ServerWorld w) {
-        Vec3d base = p.getPos();
+        Vec3d base = p.getEntityPos();
         castCircle(w, base, "umbra", 5.0f, 72);
         List<Prop> vines = new ArrayList<>(), wisps = new ArrayList<>();
         List<Trail> trails = new ArrayList<>();
@@ -700,11 +700,11 @@ public final class Props3D {
                 flower.discard();
                 drop(leaves);
                 drop(motes);
-                shatter(w, p.getPos().add(0, 1.2, 0), "leaf_vitalis", 10, 0.3, 0.8f, 16);
+                shatter(w, p.getEntityPos().add(0, 1.2, 0), "leaf_vitalis", 10, 0.3, 0.8f, 16);
                 return true;
             }
             float g = Math.max(0.01f, Math.min(back(t / 14f), ease((66 - t) / 8f)));
-            Vec3d c = p.getPos();
+            Vec3d c = p.getEntityPos();
             flower.pose(c.add(0, 0.05, 0), t * 2.4f, 0, 0, 3.9f * g * pulse(t, 0.25, 0.04f), 1);
             for (int i = 0; i < leaves.size(); i++) {
                 double a = t * 0.17 + i * Math.PI / 3, rr = 2.5 + 0.5 * Math.sin(t * 0.2 + i);
@@ -721,7 +721,7 @@ public final class Props3D {
     /** A grand clock forms over the target area inside a turning circle; its hands accelerate faster and faster, gears orbit it, and it chimes and bursts into cogs. */
     private static void grandClock(ServerPlayerEntity p, ServerWorld w, Vec3d focus) {
         Vec3d c = focus.add(0, 7.5, 0);
-        Vec3d to = p.getPos().subtract(c);
+        Vec3d to = p.getEntityPos().subtract(c);
         float yaw = yawOf(new Vec3d(to.x, 0, to.z));
         int life = 160;
         castCircle(w, focus, "chronos", 6.2f, life + 6);
@@ -768,13 +768,13 @@ public final class Props3D {
         List<Prop> glasses = new ArrayList<>();
         List<Trail> trails = new ArrayList<>();
         for (int i = 0; i < 2; i++) {
-            glasses.add(prop(w, "hourglass_chronos", p.getPos()));
-            trails.add(new Trail(w, "mote_chronos", 5, 2, p.getPos()));
+            glasses.add(prop(w, "hourglass_chronos", p.getEntityPos()));
+            trails.add(new Trail(w, "mote_chronos", 5, 2, p.getEntityPos()));
         }
         run(p, t -> {
             if (t > life || !p.isAlive()) {
                 for (int i = 0; i < glasses.size(); i++) {
-                    shatter(w, glasses.get(i).alive() ? p.getPos().add(0, 1.4, 0) : p.getPos(), "mote_chronos", 6, 0.22, 0.7f, 10);
+                    shatter(w, glasses.get(i).alive() ? p.getEntityPos().add(0, 1.4, 0) : p.getEntityPos(), "mote_chronos", 6, 0.22, 0.7f, 10);
                     glasses.get(i).discard();
                     trails.get(i).discard();
                 }
@@ -783,7 +783,7 @@ public final class Props3D {
             float g = Math.max(0.01f, Math.min(back(t / 10f), ease((life - t) / 8f)));
             for (int i = 0; i < glasses.size(); i++) {
                 double a = t * 0.14 + i * Math.PI;
-                Vec3d pos = p.getPos().add(Math.cos(a) * 1.8, 1.4 + 0.2 * Math.sin(t * 0.22 + i * 2), Math.sin(a) * 1.8);
+                Vec3d pos = p.getEntityPos().add(Math.cos(a) * 1.8, 1.4 + 0.2 * Math.sin(t * 0.22 + i * 2), Math.sin(a) * 1.8);
                 int tt = t + i * 13, turns = tt / 26, ph = tt % 26;
                 float roll = turns * 180f + (ph < 9 ? 180f * ease(ph / 9f) : 0f);   // it turns over every 1.3 s
                 glasses.get(i).pose(pos, (float) Math.toDegrees(-a) + 90, 0, roll, 0.58f * g, 1);
@@ -795,13 +795,13 @@ public final class Props3D {
 
     /** A storm gathers overhead from a circle on the ground: a churning cloud, crackling orbs with ribbons, and flickers of lightning. */
     private static void stormCloud(ServerPlayerEntity p, ServerWorld w) {
-        castCircle(w, p.getPos(), "tempest", 4.2f, 48);
-        Prop cloud = prop(w, "stormcloud_tempest", p.getPos());
+        castCircle(w, p.getEntityPos(), "tempest", 4.2f, 48);
+        Prop cloud = prop(w, "stormcloud_tempest", p.getEntityPos());
         List<Prop> orbs = new ArrayList<>();
         List<Trail> trails = new ArrayList<>();
         for (int i = 0; i < 3; i++) {
-            orbs.add(prop(w, "orb_tempest", p.getPos()));
-            trails.add(new Trail(w, "mote_tempest", 4, 2, p.getPos()));
+            orbs.add(prop(w, "orb_tempest", p.getEntityPos()));
+            trails.add(new Trail(w, "mote_tempest", 4, 2, p.getEntityPos()));
         }
         run(p, t -> {
             int life = 210;
@@ -812,7 +812,7 @@ public final class Props3D {
                 return true;
             }
             float g = Math.max(0.01f, Math.min(back(t / 16f), ease((life - t) / 12f)));
-            Vec3d c = p.getPos();
+            Vec3d c = p.getEntityPos();
             cloud.pose(c.add(0, 7.5 + 0.3 * Math.sin(t * 0.1), 0), t * 1.4f, 0, 0, 3.6f * g * pulse(t, 0.3, 0.05f), 1);
             for (int i = 0; i < orbs.size(); i++) {
                 double a = t * 0.2 + i * Math.PI * 2 / 3;
@@ -846,12 +846,12 @@ public final class Props3D {
 
     /** Mirror shards circle the caster inside a circle of light, each with a glinting ribbon. */
     private static void mirageOrbit(ServerPlayerEntity p, ServerWorld w) {
-        castCircle(w, p.getPos(), "mirage", 3.8f, 44);
+        castCircle(w, p.getEntityPos(), "mirage", 3.8f, 44);
         List<Prop> shards = new ArrayList<>();
         List<Trail> trails = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
-            shards.add(prop(w, "shard_mirage", p.getPos()));
-            trails.add(new Trail(w, "mote_mirage", 3, 2, p.getPos()));
+            shards.add(prop(w, "shard_mirage", p.getEntityPos()));
+            trails.add(new Trail(w, "mote_mirage", 3, 2, p.getEntityPos()));
         }
         run(p, t -> {
             if (t > 300 || !p.isAlive()) {
@@ -862,7 +862,7 @@ public final class Props3D {
             float g = Math.max(0.01f, Math.min(back(t / 14f), ease((300 - t) / 12f)));
             for (int i = 0; i < shards.size(); i++) {
                 double a = t * 0.1 + i * Math.PI / 2;
-                Vec3d pos = p.getPos().add(Math.cos(a) * 2.3, 1.2 + 0.25 * Math.sin(t * 0.13 + i), Math.sin(a) * 2.3);
+                Vec3d pos = p.getEntityPos().add(Math.cos(a) * 2.3, 1.2 + 0.25 * Math.sin(t * 0.13 + i), Math.sin(a) * 2.3);
                 shards.get(i).aimUp(pos, new Vec3d(Math.cos(a) * 0.4, 1, Math.sin(a) * 0.4), t * 5f, 0.9f * g, 1);
                 trails.get(i).update(pos, 0.8f * g, 8f);
             }
@@ -888,17 +888,17 @@ public final class Props3D {
 
     /** Reality Break: a huge mirror rises in front of the caster, ripples, cracks wider and wider and shatters outward in a storm of shards. */
     private static void mirrorBreak(ServerPlayerEntity p, ServerWorld w) {
-        Vec3d f = forward(p), c = p.getPos().add(f.multiply(5.5)).add(0, 3.3, 0);
+        Vec3d f = forward(p), c = p.getEntityPos().add(f.multiply(5.5)).add(0, 3.3, 0);
         float yaw = p.getYaw() + 180f;
-        castCircle(w, p.getPos(), "mirage", 5.0f, 34);
+        castCircle(w, p.getEntityPos(), "mirage", 5.0f, 34);
         Prop m = prop(w, "mirror_mirage", c);
         run(p, t -> {
             if (t > 26) {
                 m.discard();
                 shatter(w, c, "shard_mirage", 26, 0.9, 1.5f, 18);
                 shatter(w, c, "mote_mirage", 20, 1.1, 1.0f, 16);
-                shatter(w, p.getPos().add(0, 1.2, 0), "shard_mirage", 14, 0.55, 0.9f, 16);
-                decalRing(w, p.getPos(), "ring_mirage", 2f, 14f, 10, 6);
+                shatter(w, p.getEntityPos().add(0, 1.2, 0), "shard_mirage", 14, 0.55, 0.9f, 16);
+                decalRing(w, p.getEntityPos(), "ring_mirage", 2f, 14f, 10, 6);
                 Compat.sound(w, c, SoundEvents.BLOCK_GLASS_BREAK, 2.6f, 0.6f);
                 Compat.sound(w, c, SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, 2.4f, 0.5f);
                 return true;

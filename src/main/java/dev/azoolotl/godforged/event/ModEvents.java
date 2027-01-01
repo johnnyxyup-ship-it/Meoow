@@ -82,8 +82,8 @@ public final class ModEvents {
                 victim.getItemCooldownManager().set(shield, 100);
                 victim.clearActiveItem();
                 var sw = Compat.world(sp);
-                Compat.sound(sw, victim.getPos(), net.minecraft.sound.SoundEvents.ITEM_SHIELD_BREAK, 1.0f, 0.9f);
-                Fx.burst(sw, ParticleTypes.CRIT, victim.getPos().add(0, 1.2, 0), 14, 0.4, 0.2);
+                Compat.sound(sw, victim.getEntityPos(), net.minecraft.sound.SoundEvents.ITEM_SHIELD_BREAK, 1.0f, 0.9f);
+                Fx.burst(sw, ParticleTypes.CRIT, victim.getEntityPos().add(0, 1.2, 0), 14, 0.4, 0.2);
             }
             return ActionResult.PASS;
         });
@@ -201,9 +201,9 @@ public final class ModEvents {
             if ((source.getAttacker() != null || source.getSource() != null) && PlayerGems.has(p, "mirage")
                     && java.util.concurrent.ThreadLocalRandom.current().nextDouble() < dev.azoolotl.godforged.data.Config.mirageEvadeChance) {
                 var ew = Compat.world(p); // Mirage passive: the attack lands on a reflection and deals no damage
-                Fx.burst(ew, ParticleTypes.REVERSE_PORTAL, p.getPos().add(0, 1, 0), 30, 0.5, 0.3);
-                Fx.burst(ew, ParticleTypes.END_ROD, p.getPos().add(0, 1, 0), 10, 0.4, 0.2);
-                Compat.sound(ew, p.getPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, 1.0f, 1.5f);
+                Fx.burst(ew, ParticleTypes.REVERSE_PORTAL, p.getEntityPos().add(0, 1, 0), 30, 0.5, 0.3);
+                Fx.burst(ew, ParticleTypes.END_ROD, p.getEntityPos().add(0, 1, 0), 10, 0.4, 0.2);
+                Compat.sound(ew, p.getEntityPos(), net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, 1.0f, 1.5f);
                 Msg.bar(p, "Evaded!");
                 return false;
             }
@@ -233,7 +233,7 @@ public final class ModEvents {
             // Glacies passive: whoever strikes the bearer is chilled
             att.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 0, false, true, true));
             att.setFrozenTicks(Math.min(220, att.getFrozenTicks() + 70));
-            Fx.burst(Compat.world(vp), ParticleTypes.SNOWFLAKE, att.getPos().add(0, att.getHeight() * 0.5, 0), 12, 0.4, 0.05);
+            Fx.burst(Compat.world(vp), ParticleTypes.SNOWFLAKE, att.getEntityPos().add(0, att.getHeight() * 0.5, 0), 12, 0.4, 0.05);
         }
         if (damageTaken <= 0 || !(entity instanceof ServerPlayerEntity p)) return;
         Flags.F f = Flags.of(p.getUuid());
@@ -281,12 +281,12 @@ public final class ModEvents {
         f.noFallUntil = Flags.tick + RESURRECT_INVULN_TICKS + 40;
         Compat.resetFall(p);
         var w = Compat.world(p);
-        Fx.burst(w, ParticleTypes.TOTEM_OF_UNDYING, p.getPos().add(0, 1, 0), 60, 0.6, 0.5);
-        Fx.pillar(w, ParticleTypes.END_ROD, p.getPos(), 8, 0.4);
-        Wave.spawn(w, p.getPos().add(0, 0.3, 0), ParticleTypes.HAPPY_VILLAGER, 9, 9, 0);
-        Wave.spawn(w, p.getPos().add(0, 0.3, 0), ParticleTypes.END_ROD, 6, 7, 2);
-        CameraFx.shake(w, p.getPos(), 24, 0.6f, 8, 0.05f);
-        Compat.sound(w, p.getPos(), SoundEvents.ITEM_TOTEM_USE, 1.5f, 1.0f);
+        Fx.burst(w, ParticleTypes.TOTEM_OF_UNDYING, p.getEntityPos().add(0, 1, 0), 60, 0.6, 0.5);
+        Fx.pillar(w, ParticleTypes.END_ROD, p.getEntityPos(), 8, 0.4);
+        Wave.spawn(w, p.getEntityPos().add(0, 0.3, 0), ParticleTypes.HAPPY_VILLAGER, 9, 9, 0);
+        Wave.spawn(w, p.getEntityPos().add(0, 0.3, 0), ParticleTypes.END_ROD, 6, 7, 2);
+        CameraFx.shake(w, p.getEntityPos(), 24, 0.6f, 8, 0.05f);
+        Compat.sound(w, p.getEntityPos(), SoundEvents.ITEM_TOTEM_USE, 1.5f, 1.0f);
         Msg.chat(p, "Vitalis pulls you back from death. Recharging for 5 minutes.");
     }
 }

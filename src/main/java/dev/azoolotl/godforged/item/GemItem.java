@@ -54,8 +54,8 @@ public class GemItem extends Item {
         GemGuard.syncAll(Compat.server(sp));
         var w = Compat.world(sp);
         GemFx.activation(sp, gem, 1);
-        Fx.sphere(w, GemFx.palette(gem.id).main(), sp.getPos().add(0, 1, 0), 1.3, 60);
-        Compat.sound(w, sp.getPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 1.4f, 1.3f);
+        Fx.sphere(w, GemFx.palette(gem.id).main(), sp.getEntityPos().add(0, 1, 0), 1.3, 60);
+        Compat.sound(w, sp.getEntityPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 1.4f, 1.3f);
         Msg.chat(sp, "The " + gem.displayName() + " gem binds itself to you.");
         return ActionResult.SUCCESS;
     }

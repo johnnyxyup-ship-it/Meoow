@@ -219,7 +219,7 @@ public final class RitualManager {
             if (now >= b.when()) {
                 Compat.lightning(b.world(), b.at());
                 for (ServerPlayerEntity p : b.world().getPlayers()) {
-                    if (p.isAlive() && !p.isSpectator() && p.getPos().distanceTo(b.at()) <= 2.6) {
+                    if (p.isAlive() && !p.isSpectator() && p.getEntityPos().distanceTo(b.at()) <= 2.6) {
                         p.damage(b.world(), b.world().getDamageSources().magic(), 8f);
                     }
                 }
@@ -284,7 +284,7 @@ public final class RitualManager {
     private static int nearbyPlayers(ServerWorld w, RitualRecord r, double range) {
         int n = 0;
         Vec3d c = RitualFx.center(r);
-        for (ServerPlayerEntity p : w.getPlayers()) if (p.isAlive() && !p.isSpectator() && p.getPos().distanceTo(c) <= range) n++;
+        for (ServerPlayerEntity p : w.getPlayers()) if (p.isAlive() && !p.isSpectator() && p.getEntityPos().distanceTo(c) <= range) n++;
         return n;
     }
 
@@ -321,7 +321,7 @@ public final class RitualManager {
             m.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, StatusEffectInstance.INFINITE, strong ? 1 : 0, false, false, false));
             if (w.spawnEntity(m)) {
                 GUARDIANS.add(m.getUuid());
-                Fx.burst(w, GemFx.palette(r.gem).main(), m.getPos().add(0, 1, 0), 20, 0.5, 0.08);
+                Fx.burst(w, GemFx.palette(r.gem).main(), m.getEntityPos().add(0, 1, 0), 20, 0.5, 0.08);
             }
         }
     }
@@ -338,10 +338,10 @@ public final class RitualManager {
         if (Flags.tick % 60 != 0) return;
         List<ServerPlayerEntity> near = new ArrayList<>();
         Vec3d c = RitualFx.center(r);
-        for (ServerPlayerEntity p : w.getPlayers()) if (p.isAlive() && !p.isSpectator() && p.getPos().distanceTo(c) <= 24) near.add(p);
+        for (ServerPlayerEntity p : w.getPlayers()) if (p.isAlive() && !p.isSpectator() && p.getEntityPos().distanceTo(c) <= 24) near.add(p);
         Collections.shuffle(near);
         ParticleEffect fx = GemFx.palette(r.gem).accent();
-        for (int i = 0; i < Math.min(near.size(), r.lastStage - 1); i++) BOLTS.add(new Bolt(w, near.get(i).getPos(), Flags.tick + 25, fx));
+        for (int i = 0; i < Math.min(near.size(), r.lastStage - 1); i++) BOLTS.add(new Bolt(w, near.get(i).getEntityPos(), Flags.tick + 25, fx));
     }
 
     // ------------------------------------------------------------------ the forming gem and manifestation
@@ -387,7 +387,7 @@ public final class RitualManager {
         r.serial = serial;
         r.manifestedAt = w.getTime();
         DivineRegistry.setRitual(r);
-        RitualFx.manifest(w, r, ie.getPos());
+        RitualFx.manifest(w, r, ie.getEntityPos());
         broadcast(server, r, "The gem has MANIFESTED! Reach it first to claim it!", SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0f);
     }
 
@@ -404,7 +404,7 @@ public final class RitualManager {
             return;
         }
         GemFx.Palette pal = GemFx.palette(r.gem);
-        Vec3d at = ie.getPos();
+        Vec3d at = ie.getEntityPos();
         Fx.pillar(w, pal.main(), at.add(0, -3, 0), 40, 1.4);
         Fx.helix(w, pal.accent(), at, new Vec3d(0, 1, 0), 1.3, (int) t, 4);
         Fx.burst(w, pal.spark(), at, 5, 0.4, 0.04);
@@ -431,7 +431,7 @@ public final class RitualManager {
         ie.discard();
         GemGuard.give(winner, GemGuard.stack(gem, serial, true));
         GemGuard.syncAll(server);
-        RitualFx.claim(w, r, winner.getPos());
+        RitualFx.claim(w, r, winner.getEntityPos());
         MutableText name = Text.literal(winner.getName().getString()).formatted(Formatting.YELLOW, Formatting.BOLD);
         broadcastText(server, Text.literal("[DIVINE CLAIM] ").formatted(Formatting.GOLD, Formatting.BOLD)
                 .append(name).append(Text.literal(" has claimed the ").formatted(Formatting.WHITE))

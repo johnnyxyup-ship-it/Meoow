@@ -157,7 +157,7 @@ public class LastShogunEntity extends HostileEntity {
     }
 
     private Vec3d chest() {
-        return getPos().add(0, getHeight() * 0.6, 0);
+        return getEntityPos().add(0, getHeight() * 0.6, 0);
     }
 
     private void say(String text) {
@@ -180,9 +180,9 @@ public class LastShogunEntity extends HostileEntity {
     private void strike(ServerPlayerEntity p, float amount, double horizontal, double vertical) {
         if (!p.isAlive() || !hitThisAction.add(p.getUuid()) && act != Act.COMBO) return;
         p.damage(world(), getDamageSources().mobAttack(this), amount);
-        Vec3d away = p.getPos().subtract(getPos());
+        Vec3d away = p.getEntityPos().subtract(getEntityPos());
         Compat.launch(p, new Vec3d(away.x, 0, away.z).normalize().multiply(horizontal).add(0, vertical, 0));
-        Fx.burst(world(), ParticleTypes.CRIT, p.getPos().add(0, 1, 0), 14, 0.4, 0.2);
+        Fx.burst(world(), ParticleTypes.CRIT, p.getEntityPos().add(0, 1, 0), 14, 0.4, 0.2);
     }
 
     // ------------------------------------------------------------------ the brain
@@ -197,7 +197,7 @@ public class LastShogunEntity extends HostileEntity {
         }
         if (ShogunRig.available() && (rig == null || age % 20 == 0 && !rig.intact())) {
             if (rig != null) rig.discard();
-            rig = ShogunRig.create(w, getPos());
+            rig = ShogunRig.create(w, getEntityPos());
             setInvisible(rig != null); // the display-entity body replaces the plain model; without it the humanoid shows
         }
         actTick++;
@@ -235,8 +235,8 @@ public class LastShogunEntity extends HostileEntity {
     /** Poses the body: walk/run/idle from the real speed, stance animations from the fight state. */
     private void driveRig() {
         if (rig == null) return;
-        double speed = getPos().subtract(lastPos).multiply(1, 0, 1).length();
-        lastPos = getPos();
+        double speed = getEntityPos().subtract(lastPos).multiply(1, 0, 1).length();
+        lastPos = getEntityPos();
         String base = switch (act) {
             case GUARD -> actTick > 10 ? "guard" : "idle";
             case EXPOSED -> "exposed";
@@ -244,7 +244,7 @@ public class LastShogunEntity extends HostileEntity {
             default -> speed > 0.2 ? "run" : speed > 0.035 ? "walk" : "idle";
         };
         rig.base(base);
-        if (age % 2 == 0) rig.update(getPos(), getYaw(), PX, 0.1, 2);
+        if (age % 2 == 0) rig.update(getEntityPos(), getYaw(), PX, 0.1, 2);
     }
 
     private void anim(Act a) {
@@ -292,25 +292,25 @@ public class LastShogunEntity extends HostileEntity {
 
     private void awaken(ServerWorld w) {
         if (actTick == 1) {
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_WARDEN_EMERGE, 2.0f, 0.8f);
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_WARDEN_EMERGE, 2.0f, 0.8f);
             say("Another one comes for the gems. Then draw your blade.");
         }
-        if (actTick % 4 == 0) Fx.ring(w, ParticleTypes.CRIMSON_SPORE, getPos().add(0, 0.1, 0), 1.0 + actTick * 0.08, 24);
+        if (actTick % 4 == 0) Fx.ring(w, ParticleTypes.CRIMSON_SPORE, getEntityPos().add(0, 0.1, 0), 1.0 + actTick * 0.08, 24);
         if (actTick >= 60) {
-            Compat.sound(w, getPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.8f, 0.5f);
-            Wave.spawn(w, getPos().add(0, 0.2, 0), ParticleTypes.CRIMSON_SPORE, 9, 8, 0);
+            Compat.sound(w, getEntityPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.8f, 0.5f);
+            Wave.spawn(w, getEntityPos().add(0, 0.2, 0), ParticleTypes.CRIMSON_SPORE, 9, 8, 0);
             set(Act.IDLE);
         }
     }
 
     private void transition(ServerWorld w) { // brief, invulnerable: a shockwave pushes everyone back
         if (actTick == 1) {
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 2.0f, 0.7f);
-            for (ServerPlayerEntity p : players()) if (p.squaredDistanceTo(this) < 100) Compat.launch(p, p.getPos().subtract(getPos()).multiply(0.35, 0, 0.35).add(0, 0.6, 0));
-            Wave.spawn(w, getPos().add(0, 0.2, 0), ParticleTypes.SWEEP_ATTACK, 10, 8, 0);
-            CameraFx.shake(w, getPos(), 40, 0.9f, 10, 0f);
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 2.0f, 0.7f);
+            for (ServerPlayerEntity p : players()) if (p.squaredDistanceTo(this) < 100) Compat.launch(p, p.getEntityPos().subtract(getEntityPos()).multiply(0.35, 0, 0.35).add(0, 0.6, 0));
+            Wave.spawn(w, getEntityPos().add(0, 0.2, 0), ParticleTypes.SWEEP_ATTACK, 10, 8, 0);
+            CameraFx.shake(w, getEntityPos(), 40, 0.9f, 10, 0f);
         }
-        if (actTick % 3 == 0) Fx.sphere(w, ParticleTypes.CRIMSON_SPORE, getPos().add(0, 1.2, 0), 1.8, 24);
+        if (actTick % 3 == 0) Fx.sphere(w, ParticleTypes.CRIMSON_SPORE, getEntityPos().add(0, 1.2, 0), 1.8, 24);
         if (actTick >= 45) set(Act.IDLE);
     }
 
@@ -347,19 +347,19 @@ public class LastShogunEntity extends HostileEntity {
     private void blinkBehind(ServerPlayerEntity t) {
         ServerWorld w = world();
         Vec3d back = t.getRotationVector().multiply(1, 0, 1).normalize().multiply(-2.2);
-        Fx.burst(w, ParticleTypes.REVERSE_PORTAL, getPos().add(0, 1, 0), 30, 0.4, 0.3);
+        Fx.burst(w, ParticleTypes.REVERSE_PORTAL, getEntityPos().add(0, 1, 0), 30, 0.4, 0.3);
         Compat.teleport(this, t.getX() + back.x, t.getY(), t.getZ() + back.z);
-        Fx.burst(w, ParticleTypes.CRIMSON_SPORE, getPos().add(0, 1, 0), 30, 0.4, 0.3);
-        Compat.sound(w, getPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.2f, 0.6f);
+        Fx.burst(w, ParticleTypes.CRIMSON_SPORE, getEntityPos().add(0, 1, 0), 30, 0.4, 0.3);
+        Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.2f, 0.6f);
     }
 
     private void beginAttack(Act a, ServerPlayerEntity t) {
         getNavigation().stop();
         set(a);
-        Vec3d to = t.getPos().subtract(getPos());
+        Vec3d to = t.getEntityPos().subtract(getEntityPos());
         aimDir = new Vec3d(to.x, 0, to.z).normalize();
         if (a == Act.DASH) {
-            dashFrom = getPos();
+            dashFrom = getEntityPos();
             double len = Math.min(16.0, Math.sqrt(to.x * to.x + to.z * to.z) + 3.0);
             dashTo = dashFrom.add(aimDir.multiply(len));
         }
@@ -371,21 +371,21 @@ public class LastShogunEntity extends HostileEntity {
         }
         if (a == Act.CLEAVE) {
             marks.clear();
-            marks.add(t.getPos());
+            marks.add(t.getEntityPos());
         }
         if (a == Act.AFTERIMAGE) { // three shadow clones take position around the target
             marks.clear();
             double start = random.nextDouble() * Math.PI * 2;
             for (int i = 0; i < 3; i++) {
                 double ang = start + i * Math.PI * 2 / 3;
-                marks.add(t.getPos().add(Math.cos(ang) * 3.6, 0, Math.sin(ang) * 3.6));
+                marks.add(t.getEntityPos().add(Math.cos(ang) * 3.6, 0, Math.sin(ang) * 3.6));
             }
         }
         if (a == Act.RAIN) {
             marks.clear();
             for (ServerPlayerEntity p : players()) {
-                marks.add(p.getPos()); // one mark directly under each player: keep moving
-                for (int i = 0; i < 3; i++) marks.add(p.getPos().add((random.nextDouble() - 0.5) * 12, 0, (random.nextDouble() - 0.5) * 12));
+                marks.add(p.getEntityPos()); // one mark directly under each player: keep moving
+                for (int i = 0; i < 3; i++) marks.add(p.getEntityPos().add((random.nextDouble() - 0.5) * 12, 0, (random.nextDouble() - 0.5) * 12));
             }
         }
     }
@@ -396,14 +396,14 @@ public class LastShogunEntity extends HostileEntity {
         final int charge = 10, window = phase == 3 ? 20 : 26;
         if (actTick == 1) {
             parried = false;
-            Compat.sound(w, getPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.6f, 0.4f);
-            Props3D.decalRing(w, getPos(), "sigil_shogun_blade", 6.5f, 3.8f, charge, window + 4); // the stance is drawn on the ground
+            Compat.sound(w, getEntityPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.6f, 0.4f);
+            Props3D.decalRing(w, getEntityPos(), "sigil_shogun_blade", 6.5f, 3.8f, charge, window + 4); // the stance is drawn on the ground
         }
         if (actTick <= charge) return;
         if (actTick == charge + 1) {
             guardUntil = age + window;
-            Compat.sound(w, getPos(), SoundEvents.BLOCK_ANVIL_PLACE, 1.4f, 1.6f);
-            Props3D.decalRing(w, getPos(), "ring_shogun_blade", 3.2f, 4.6f, 4, window - 2);
+            Compat.sound(w, getEntityPos(), SoundEvents.BLOCK_ANVIL_PLACE, 1.4f, 1.6f);
+            Props3D.decalRing(w, getEntityPos(), "ring_shogun_blade", 3.2f, 4.6f, 4, window - 2);
         }
         if (parried) { // punished: a short recovery
             guardUntil = 0;
@@ -413,7 +413,7 @@ public class LastShogunEntity extends HostileEntity {
         if (actTick >= charge + window + 1) { // nobody fell for it: the stance breaks
             guardUntil = 0;
             exposedUntil = age + 50;
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_IRON_GOLEM_DAMAGE, 1.3f, 0.7f);
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_IRON_GOLEM_DAMAGE, 1.3f, 0.7f);
             set(Act.EXPOSED);
         }
     }
@@ -433,12 +433,12 @@ public class LastShogunEntity extends HostileEntity {
         int into = actTick - 6;
         if (into >= 0 && gap >= 10 && into % gap == gap - 9 && into / gap < swings && rig != null) rig.once("sword_slash", false);
         if (into >= 0 && into % gap == gap - 1 && into / gap < swings) {
-            Vec3d face = t.getPos().subtract(getPos());
+            Vec3d face = t.getEntityPos().subtract(getEntityPos());
             Vec3d dir = new Vec3d(face.x, 0, face.z).normalize();
             int n = into / gap;
             // each swing is a giant blade cutting through the space in front of him, alternating diagonals, with a crescent after it
             Props3D.swordSlash(w, chest().add(dir.multiply(2.0)), Props3D.yawOf(dir), "blade_shogun_blade", "crescent_shogun_blade", 2.5f, n % 2 == 0 ? 30f : -30f);
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.4f, 0.7f + 0.1f * n);
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.4f, 0.7f + 0.1f * n);
             swingHand(net.minecraft.util.Hand.MAIN_HAND);
             if (squaredDistanceTo(t) < 4.6 * 4.6) strike(t, dmg(n == swings - 1 ? 1.4f : 1.0f), 0.7, 0.3);
         }
@@ -452,7 +452,7 @@ public class LastShogunEntity extends HostileEntity {
         if (actTick <= tele) {
             if (actTick == 1) {
                 Props3D.decalLane(w, dashFrom, dashTo.subtract(dashFrom), "strip_shogun_blade", 1.5f, (float) dashTo.subtract(dashFrom).length(), tele);
-                Compat.sound(w, getPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.6f, 0.6f);
+                Compat.sound(w, getEntityPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.6f, 0.6f);
             }
             return;
         }
@@ -465,7 +465,7 @@ public class LastShogunEntity extends HostileEntity {
                 Vec3d dir = dashTo.subtract(dashFrom);
                 Props3D.fly(w, "crescent_shogun_blade", dashFrom.add(0, 1.2, 0), dir, 4.0, 5, 3.4f, true); // the cut he leaves behind
             }
-            for (ServerPlayerEntity p : players()) if (distToSegment(p.getPos().add(0, 0.9, 0), a.add(0, 1, 0), b.add(0, 1, 0)) < 2.0) strike(p, dmg(1.6f), 1.0, 0.5);
+            for (ServerPlayerEntity p : players()) if (distToSegment(p.getEntityPos().add(0, 0.9, 0), a.add(0, 1, 0), b.add(0, 1, 0)) < 2.0) strike(p, dmg(1.6f), 1.0, 0.5);
             return;
         }
         if (s == 5) { exposedUntil = age + 24; } // overextended: a short opening
@@ -488,22 +488,22 @@ public class LastShogunEntity extends HostileEntity {
             if (actTick == 1) {
                 for (double a : waveAngles) {
                     Vec3d dir = new Vec3d(Math.cos(base + a), 0, Math.sin(base + a));
-                    Props3D.decalLane(w, getPos(), dir, "strip_shogun_blade", 1.3f, 18f, tele); // the lanes light up on the ground
+                    Props3D.decalLane(w, getEntityPos(), dir, "strip_shogun_blade", 1.3f, 18f, tele); // the lanes light up on the ground
                 }
-                Compat.sound(w, getPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.3f, 0.5f);
+                Compat.sound(w, getEntityPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.3f, 0.5f);
             }
             return;
         }
         if (actTick == tele + 1) {
             swingHand(net.minecraft.util.Hand.MAIN_HAND);
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.8f, 0.5f);
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.8f, 0.5f);
             for (double a : waveAngles) {
                 Vec3d dir = new Vec3d(Math.cos(base + a), 0, Math.sin(base + a));
                 Vec3d from = chest(), to = from.add(dir.multiply(18));
                 Props3D.fly(w, "crescent_shogun_blade", from.add(dir.multiply(1.2)), dir, 3.4, 6, 3.6f, true); // a crescent of steel rushes down the lane
-                for (ServerPlayerEntity p : players()) if (distToSegment(p.getPos().add(0, 0.9, 0), from, to) < 1.5) strike(p, dmg(1.1f), 0.6, 0.4);
+                for (ServerPlayerEntity p : players()) if (distToSegment(p.getEntityPos().add(0, 0.9, 0), from, to) < 1.5) strike(p, dmg(1.1f), 0.6, 0.4);
             }
-            CameraFx.shake(w, getPos(), 24, 0.4f, 5, 0f);
+            CameraFx.shake(w, getEntityPos(), 24, 0.4f, 5, 0f);
         }
         if (actTick >= tele + 12) set(Act.IDLE);
     }
@@ -514,7 +514,7 @@ public class LastShogunEntity extends HostileEntity {
         final int tele = 28, fall = 6;
         if (actTick == 1) {
             for (Vec3d m : marks) Props3D.decalRing(w, groundAt(w, m), "ring_shogun_blade", 5.2f, 2.8f, tele, 6);
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_EVOKER_PREPARE_ATTACK, 1.6f, 0.6f);
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_EVOKER_PREPARE_ATTACK, 1.6f, 0.6f);
         }
         if (actTick == tele + 1 - fall) { // the blades are released so that they land exactly when the marks close
             for (Vec3d m : marks) Props3D.drop(w, "blade_shogun_blade", groundAt(w, m), 22, fall, 2.6f, 14, true);
@@ -523,10 +523,10 @@ public class LastShogunEntity extends HostileEntity {
             for (Vec3d m : marks) {
                 Vec3d g = groundAt(w, m);
                 Compat.sound(w, g, SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.2f, 0.7f);
-                for (ServerPlayerEntity p : players()) if (p.getPos().distanceTo(g) < 2.6) strike(p, dmg(1.3f), 0.5, 0.9);
+                for (ServerPlayerEntity p : players()) if (p.getEntityPos().distanceTo(g) < 2.6) strike(p, dmg(1.3f), 0.5, 0.9);
                 hitThisAction.clear(); // each blade may hit separately
             }
-            CameraFx.shake(w, getPos(), 40, 0.6f, 6, 0f);
+            CameraFx.shake(w, getEntityPos(), 40, 0.6f, 6, 0f);
         }
         if (actTick >= tele + 14) set(Act.IDLE);
     }
@@ -535,9 +535,9 @@ public class LastShogunEntity extends HostileEntity {
 
     private void cleave(ServerWorld w, ServerPlayerEntity t) {
         final int tele = 26;
-        Vec3d at = marks.isEmpty() ? t.getPos() : marks.get(0);
+        Vec3d at = marks.isEmpty() ? t.getEntityPos() : marks.get(0);
         if (actTick == 1) {
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_RAVAGER_ROAR, 1.6f, 0.7f);
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_RAVAGER_ROAR, 1.6f, 0.7f);
             Vec3d g = groundAt(w, at);
             Props3D.decalRing(w, g, "ring_shogun_blade", 9.5f, 7.4f, tele, 4);
             Props3D.decalRing(w, g, "sigil_shogun_blade", 8.6f, 6.6f, tele, 4);
@@ -545,7 +545,7 @@ public class LastShogunEntity extends HostileEntity {
         if (actTick <= tele) return;
         if (actTick == tele + 1) {
             Vec3d g = groundAt(w, at);
-            Fx.burst(w, ParticleTypes.REVERSE_PORTAL, getPos().add(0, 1, 0), 10, 0.4, 0.3);
+            Fx.burst(w, ParticleTypes.REVERSE_PORTAL, getEntityPos().add(0, 1, 0), 10, 0.4, 0.3);
             Compat.teleport(this, g.x, g.y, g.z);
             for (int i = 0; i < 8; i++) { // eight crescents burst outward along the ground
                 double a = i * Math.PI / 4;
@@ -558,7 +558,7 @@ public class LastShogunEntity extends HostileEntity {
             CameraFx.shake(w, g, 40, 1.0f, 10, 0f);
             hitThisAction.clear();
             for (ServerPlayerEntity p : players()) {
-                if (p.getPos().distanceTo(g) < 6.5) {
+                if (p.getEntityPos().distanceTo(g) < 6.5) {
                     strike(p, dmg(2.2f), 1.3, 0.9);
                     p.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 40, 2));
                 }
@@ -574,7 +574,7 @@ public class LastShogunEntity extends HostileEntity {
         final int gap = 7, cuts = 6, lead = 8;
         int into = actTick - lead;
         if (into < 0) {
-            if (actTick == 1) Compat.sound(w, getPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.6f, 0.5f);
+            if (actTick == 1) Compat.sound(w, getEntityPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.6f, 0.5f);
             return;
         }
         int i = into / gap, ph = into % gap;
@@ -584,16 +584,16 @@ public class LastShogunEntity extends HostileEntity {
         }
         if (ph == 0) {
             double a = random.nextDouble() * Math.PI * 2;
-            Fx.burst(w, ParticleTypes.REVERSE_PORTAL, getPos().add(0, 1, 0), 6, 0.3, 0.2);
+            Fx.burst(w, ParticleTypes.REVERSE_PORTAL, getEntityPos().add(0, 1, 0), 6, 0.3, 0.2);
             Compat.teleport(this, t.getX() + Math.cos(a) * 2.3, t.getY(), t.getZ() + Math.sin(a) * 2.3);
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.7f + 0.05f * i);
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.0f, 0.7f + 0.05f * i);
             if (rig != null) rig.once("sword_slash", false);
         }
         if (ph == 4) {
             hitThisAction.clear();
-            Vec3d to = t.getPos().add(0, 1, 0);
-            Props3D.swordSlash(w, to, Props3D.yawOf(to.subtract(getPos())), "blade_shogun_blade", "crescent_shogun_blade", 2.3f, (i % 2 == 0 ? 1 : -1) * (20f + 10f * (i % 3)));
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.4f, 0.9f + 0.05f * i);
+            Vec3d to = t.getEntityPos().add(0, 1, 0);
+            Props3D.swordSlash(w, to, Props3D.yawOf(to.subtract(getEntityPos())), "blade_shogun_blade", "crescent_shogun_blade", 2.3f, (i % 2 == 0 ? 1 : -1) * (20f + 10f * (i % 3)));
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.4f, 0.9f + 0.05f * i);
             swingHand(net.minecraft.util.Hand.MAIN_HAND);
             if (squaredDistanceTo(t) < 3.8 * 3.8) strike(t, dmg(i == cuts - 1 ? 1.5f : 0.9f), 0.5, 0.3);
         }
@@ -604,25 +604,25 @@ public class LastShogunEntity extends HostileEntity {
     private void afterimage(ServerWorld w, ServerPlayerEntity t) {
         final int tele = 20, gap = 9;
         if (actTick == 1) {
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.4f, 0.5f);
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, 1.4f, 0.5f);
             for (Vec3d m : marks) Props3D.decalRing(w, groundAt(w, m), "sigil_shogun_blade", 4.2f, 2.6f, tele, 18); // where each shadow will stand
         }
         if (actTick <= tele + gap * 3) {
             for (int i = 0; i < marks.size(); i++) {
                 if (actTick == tele + gap * i) { // this shadow cuts at the target
                     hitThisAction.clear();
-                    Vec3d g = groundAt(w, marks.get(i)).add(0, 1, 0), to = t.getPos().add(0, 1, 0);
+                    Vec3d g = groundAt(w, marks.get(i)).add(0, 1, 0), to = t.getEntityPos().add(0, 1, 0);
                     Vec3d dir = to.subtract(g);
                     Props3D.swordSlash(w, to, Props3D.yawOf(new Vec3d(dir.x, 0, dir.z)), "blade_shogun_blade", "crescent_shogun_blade", 2.7f, i % 2 == 0 ? 35f : -35f);
                     Fx.burst(w, ParticleTypes.REVERSE_PORTAL, g, 8, 0.3, 0.2);
                     Compat.sound(w, g, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, 1.4f, 0.8f + 0.2f * i);
-                    for (ServerPlayerEntity p : players()) if (p.getPos().distanceTo(g) < 4.6 && distToSegment(p.getPos().add(0, 0.9, 0), g, to.add(to.subtract(g).normalize().multiply(1.5))) < 1.6) strike(p, dmg(1.2f), 0.7, 0.4);
+                    for (ServerPlayerEntity p : players()) if (p.getEntityPos().distanceTo(g) < 4.6 && distToSegment(p.getEntityPos().add(0, 0.9, 0), g, to.add(to.subtract(g).normalize().multiply(1.5))) < 1.6) strike(p, dmg(1.2f), 0.7, 0.4);
                 }
             }
             return;
         }
         Vec3d last = groundAt(w, marks.get(marks.size() - 1));
-        Fx.burst(w, ParticleTypes.CRIMSON_SPORE, getPos().add(0, 1, 0), 10, 0.4, 0.3);
+        Fx.burst(w, ParticleTypes.CRIMSON_SPORE, getEntityPos().add(0, 1, 0), 10, 0.4, 0.3);
         Compat.teleport(this, last.x, last.y, last.z); // the real Shogun steps out of the last shadow
         exposedUntil = age + 20;
         set(Act.IDLE);
@@ -631,7 +631,7 @@ public class LastShogunEntity extends HostileEntity {
     private Vec3d groundAt(ServerWorld w, Vec3d at) {
         net.minecraft.util.hit.HitResult r = w.raycast(new net.minecraft.world.RaycastContext(at.add(0, 4, 0), at.add(0, -10, 0),
                 net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, this));
-        return r.getType() == net.minecraft.util.hit.HitResult.Type.MISS ? at : r.getPos();
+        return r.getType() == net.minecraft.util.hit.HitResult.Type.MISS ? at : r.getEntityPos();
     }
 
     // ------------------------------------------------------------------ damage rules
@@ -665,7 +665,7 @@ public class LastShogunEntity extends HostileEntity {
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
         if (act == Act.AWAKEN || act == Act.TRANSITION || act == Act.DYING) {
             Fx.burst(world, ParticleTypes.END_ROD, chest(), 4, 0.6, 0.05);
-            Compat.sound(world, getPos(), SoundEvents.BLOCK_ANVIL_LAND, 0.5f, 1.8f);
+            Compat.sound(world, getEntityPos(), SoundEvents.BLOCK_ANVIL_LAND, 0.5f, 1.8f);
             return false;
         }
         Entity attacker = source.getAttacker();
@@ -690,7 +690,7 @@ public class LastShogunEntity extends HostileEntity {
     }
 
     private boolean frontArc(Entity attacker) {
-        Vec3d to = attacker.getPos().subtract(getPos()).multiply(1, 0, 1).normalize();
+        Vec3d to = attacker.getEntityPos().subtract(getEntityPos()).multiply(1, 0, 1).normalize();
         Vec3d fwd = Vec3d.fromPolar(0, getYaw()).multiply(1, 0, 1).normalize();
         return fwd.dotProduct(to) > 0.2;
     }
@@ -699,23 +699,23 @@ public class LastShogunEntity extends HostileEntity {
         parried = true;
         hitStop = 5;
         if (rig != null) rig.once("parry", false);
-        Compat.sound(w, getPos(), SoundEvents.BLOCK_ANVIL_LAND, 1.6f, 1.9f);
-        Compat.sound(w, getPos(), SoundEvents.ITEM_SHIELD_BLOCK, 1.4f, 0.8f);
+        Compat.sound(w, getEntityPos(), SoundEvents.BLOCK_ANVIL_LAND, 1.6f, 1.9f);
+        Compat.sound(w, getEntityPos(), SoundEvents.ITEM_SHIELD_BLOCK, 1.4f, 0.8f);
         Fx.burst(w, ParticleTypes.END_ROD, chest().add(Vec3d.fromPolar(0, getYaw()).multiply(0.8)), 24, 0.5, 0.15);
         Fx.burst(w, ParticleTypes.CRIT, chest(), 20, 0.7, 0.3);
-        CameraFx.shake(w, getPos(), 14, 0.4f, 4, 0f);
+        CameraFx.shake(w, getEntityPos(), 14, 0.4f, 4, 0f);
         if (projectile && source.getSource() instanceof ProjectileEntity proj) { // sent straight back at its shooter
             Vec3d v = proj.getVelocity();
             Entity owner = proj.getOwner();
-            Vec3d back = owner != null ? owner.getPos().add(0, owner.getHeight() * 0.5, 0).subtract(proj.getPos()).normalize().multiply(Math.max(1.2, v.length())) : v.multiply(-1);
+            Vec3d back = owner != null ? owner.getEntityPos().add(0, owner.getHeight() * 0.5, 0).subtract(proj.getEntityPos()).normalize().multiply(Math.max(1.2, v.length())) : v.multiply(-1);
             proj.setVelocity(back);
             proj.setOwner(this);
-            Fx.line(w, ParticleTypes.CRIT, proj.getPos(), proj.getPos().add(back), 0.3);
+            Fx.line(w, ParticleTypes.CRIT, proj.getEntityPos(), proj.getEntityPos().add(back), 0.3);
         } else if (attacker instanceof LivingEntity victim) { // the counter-slash
             swingHand(net.minecraft.util.Hand.MAIN_HAND);
-            Props3D.swordSlash(w, victim.getPos().add(0, 1, 0), Props3D.yawOf(victim.getPos().subtract(getPos())), "blade_shogun_blade", "crescent_shogun_blade", 2.4f, 40f);
+            Props3D.swordSlash(w, victim.getEntityPos().add(0, 1, 0), Props3D.yawOf(victim.getEntityPos().subtract(getEntityPos())), "blade_shogun_blade", "crescent_shogun_blade", 2.4f, 40f);
             victim.damage(w, getDamageSources().mobAttack(this), dmg(1.4f));
-            Vec3d away = victim.getPos().subtract(getPos());
+            Vec3d away = victim.getEntityPos().subtract(getEntityPos());
             Compat.launch(victim, new Vec3d(away.x, 0, away.z).normalize().multiply(1.1).add(0, 0.5, 0));
             if (victim instanceof ServerPlayerEntity vp) Msg.bar(vp, "Parried! Wait for his guard to drop.");
         }
@@ -729,18 +729,18 @@ public class LastShogunEntity extends HostileEntity {
         setHealth(1.0f);
         say("So the guardian falls... take what was always meant to be passed on.");
         set(Act.DYING);
-        Compat.sound(world(), getPos(), SoundEvents.ENTITY_WITHER_DEATH, 2.0f, 1.2f);
+        Compat.sound(world(), getEntityPos(), SoundEvents.ENTITY_WITHER_DEATH, 2.0f, 1.2f);
     }
 
     private void dying(ServerWorld w) {
         getNavigation().stop();
-        if (actTick % 2 == 0) Fx.sphere(w, ParticleTypes.CRIMSON_SPORE, getPos().add(0, 1, 0), 1.0 + actTick * 0.02, 20);
+        if (actTick % 2 == 0) Fx.sphere(w, ParticleTypes.CRIMSON_SPORE, getEntityPos().add(0, 1, 0), 1.0 + actTick * 0.02, 20);
         if (actTick % 10 == 0) Fx.burst(w, ParticleTypes.END_ROD, chest(), 8, 0.6, 0.1);
         if (actTick < 80) return;
-        Wave.spawn(w, getPos().add(0, 0.2, 0), ParticleTypes.END_ROD, 12, 10, 0);
-        Fx.sphere(w, ParticleTypes.FLAME, getPos().add(0, 1, 0), 2.5, 120);
-        Compat.sound(w, getPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 2.0f, 0.8f);
-        CameraFx.shake(w, getPos(), 40, 1.2f, 12, 0f);
+        Wave.spawn(w, getEntityPos().add(0, 0.2, 0), ParticleTypes.END_ROD, 12, 10, 0);
+        Fx.sphere(w, ParticleTypes.FLAME, getEntityPos().add(0, 1, 0), 2.5, 120);
+        Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 2.0f, 0.8f);
+        CameraFx.shake(w, getEntityPos(), 40, 1.2f, 12, 0f);
         List<ServerPlayerEntity> winners = new ArrayList<>();
         for (ServerPlayerEntity p : w.getPlayers()) if (damageBy.containsKey(p.getUuid())) winners.add(p);
         if (Config.shogunOathPerPlayer && !winners.isEmpty()) {
@@ -749,7 +749,7 @@ public class LastShogunEntity extends HostileEntity {
                 Msg.chat(p, "Shogun's Oath is yours. Right-click it to take the Shogun Blade.");
             }
         } else {
-            ItemEntity oath = GemGuard.spawnItem(w, getPos().add(0, 1.0, 0), new ItemStack(ModItems.SHOGUNS_OATH));
+            ItemEntity oath = GemGuard.spawnItem(w, getEntityPos().add(0, 1.0, 0), new ItemStack(ModItems.SHOGUNS_OATH));
             oath.setPickupDelay(60);
             oath.setNeverDespawn();
             for (ServerPlayerEntity p : players()) Msg.chat(p, "Shogun's Oath has fallen. Whoever takes it first may claim the blade.");

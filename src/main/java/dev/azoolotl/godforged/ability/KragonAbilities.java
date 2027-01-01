@@ -97,7 +97,7 @@ public final class KragonAbilities {
             if (since == 0 || since == 12 || since == 24) {
                 for (UUID u : victims) {
                     if (w.getEntity(u) instanceof LivingEntity e && e.isAlive()) {
-                        Vec3d mid = e.getPos().add(0, e.getHeight() * 0.45, 0);
+                        Vec3d mid = e.getEntityPos().add(0, e.getHeight() * 0.45, 0);
                         float yaw = (float) (Math.floor(Math.random() * 8) * 45.0);
                         Props3D.jaws(w, mid, "kragon", Math.max(1.5f, e.getHeight() * 1.0f), yaw, SNAP_DELAY, 8);
                     }
@@ -115,9 +115,9 @@ public final class KragonAbilities {
                 if (!e.isAlive()) continue;
                 Combat.magic(p, e, 8f); // armour-ignoring bite on top
                 shredArmor(e);
-                Fx.burst(w, ParticleTypes.CRIT, e.getPos().add(0, e.getHeight() * 0.5, 0), 6, 0.4, 0.1);
-                Compat.sound(w, e.getPos(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.3f, 0.6f);
-                Compat.sound(w, e.getPos(), SoundEvents.BLOCK_ANVIL_BREAK, 0.9f, 0.8f); // armour tearing
+                Fx.burst(w, ParticleTypes.CRIT, e.getEntityPos().add(0, e.getHeight() * 0.5, 0), 6, 0.4, 0.1);
+                Compat.sound(w, e.getEntityPos(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, 1.3f, 0.6f);
+                Compat.sound(w, e.getEntityPos(), SoundEvents.BLOCK_ANVIL_BREAK, 0.9f, 0.8f); // armour tearing
             }
             CameraFx.shake(w, c, 28, 0.5f, 6, 0f);
         }
@@ -126,7 +126,7 @@ public final class KragonAbilities {
     // ===================================================================== WORLD'S END
 
     public static boolean worldsEnd(ServerPlayerEntity p) {
-        List<LivingEntity> targets = Targeting.nearby(p, p.getPos(), 26);
+        List<LivingEntity> targets = Targeting.nearby(p, p.getEntityPos(), 26);
         if (targets.isEmpty()) {
             Msg.bar(p, "No enemies in range.");
             return false;
@@ -135,8 +135,8 @@ public final class KragonAbilities {
         for (LivingEntity e : targets) {
             if (spots.size() >= 6) break;
             boolean close = false; // one blast per cluster of enemies
-            for (Vec3d s : spots) if (s.distanceTo(e.getPos()) < 5.0) close = true;
-            if (!close) spots.add(e.getPos());
+            for (Vec3d s : spots) if (s.distanceTo(e.getEntityPos()) < 5.0) close = true;
+            if (!close) spots.add(e.getEntityPos());
         }
         Scheduler.add(p.getUuid(), new WorldsEnd(p.getUuid(), spots), false);
         return true;
@@ -163,15 +163,15 @@ public final class KragonAbilities {
         protected boolean step(ServerPlayerEntity p, int t) {
             ServerWorld w = Compat.world(p);
             if (t == 0) {
-                Compat.sound(w, p.getPos(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 2.0f, 0.6f);
-                Compat.sound(w, p.getPos(), SoundEvents.ENTITY_ENDER_DRAGON_AMBIENT, 2.0f, 0.5f);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 2.0f, 0.6f);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_ENDER_DRAGON_AMBIENT, 2.0f, 0.5f);
                 for (Vec3d s : spots) { // each blast is marked on the ground for two seconds
                     Props3D.decalRing(w, s, "ring_kragon", 7.5f, 4.6f, TELEGRAPH, 6);
                     Props3D.decalRing(w, s, "sigil_kragon", 5.2f, 4.2f, TELEGRAPH, 6);
                 }
             }
             if (t < TELEGRAPH) {
-                if (t % 8 == 0) CameraFx.shake(w, p.getPos(), 40, 0.15f + 0.01f * t, 6, 0f);
+                if (t % 8 == 0) CameraFx.shake(w, p.getEntityPos(), 40, 0.15f + 0.01f * t, 6, 0f);
                 return false;
             }
             if (t == TELEGRAPH) {
@@ -188,10 +188,10 @@ public final class KragonAbilities {
             }
             LivingEntity nearest = Targeting.nearest(p, centre, 40);
             if (nearest != null) {
-                centre = nearest.getPos();
+                centre = nearest.getEntityPos();
                 dragon.moveCentre(centre);
             }
-            Vec3d look = nearest == null ? null : nearest.getPos().add(0, nearest.getHeight() * 0.5, 0);
+            Vec3d look = nearest == null ? null : nearest.getEntityPos().add(0, nearest.getHeight() * 0.5, 0);
             dragon.tick(rel, LIFE, look);
             if (rel > 20 && rel < LIFE - 14 && rel % 5 == 0) breathe(p, w, rel);
             return false;
@@ -213,7 +213,7 @@ public final class KragonAbilities {
                 Compat.sound(w, s, SoundEvents.ENTITY_GENERIC_EXPLODE, 3.0f, 0.5f);
                 Compat.sound(w, s, SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, 2.5f, 0.6f);
             }
-            CameraFx.shake(w, p.getPos(), 56, 2.0f, 16, -0.05f);
+            CameraFx.shake(w, p.getEntityPos(), 56, 2.0f, 16, -0.05f);
         }
 
         /** The dragon breathes a short jet at the nearest enemy every quarter second, and a burst every two seconds. */
@@ -221,17 +221,17 @@ public final class KragonAbilities {
             Vec3d mouth = dragon.mouth(rel);
             LivingEntity target = Targeting.nearest(p, mouth, 26);
             if (target == null) return;
-            Vec3d at = target.getPos().add(0, target.getHeight() * 0.5, 0);
+            Vec3d at = target.getEntityPos().add(0, target.getHeight() * 0.5, 0);
             Fx.line(w, ParticleTypes.FLAME, mouth, at, 1.4);
             Combat.hit(p, target, 9f);
             Compat.ignite(target, 5);
             Compat.sound(w, mouth, SoundEvents.ENTITY_BLAZE_SHOOT, 1.2f, 0.5f);
             if (rel % 40 == 0) {
-                for (LivingEntity e : Targeting.nearby(p, target.getPos(), 3.4)) {
+                for (LivingEntity e : Targeting.nearby(p, target.getEntityPos(), 3.4)) {
                     Combat.hit(p, e, 8f);
                     Compat.ignite(e, 4);
                 }
-                Fx.sphere(w, ParticleTypes.DRAGON_BREATH, target.getPos().add(0, 0.6, 0), 1.6, 18);
+                Fx.sphere(w, ParticleTypes.DRAGON_BREATH, target.getEntityPos().add(0, 0.6, 0), 1.6, 18);
                 Compat.sound(w, mouth, SoundEvents.ENTITY_ENDER_DRAGON_SHOOT, 1.5f, 0.8f);
             }
         }

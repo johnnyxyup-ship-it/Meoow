@@ -280,7 +280,7 @@ public final class GodForgedCommand {
 
     private static int bossSummon(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
         ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
-        String error = Encounter.summon(Compat.world(p), p.getPos(), p);
+        String error = Encounter.summon(Compat.world(p), p.getEntityPos(), p);
         if (error != null) throw new SimpleCommandExceptionType(Text.literal(error)).create();
         c.getSource().sendFeedback(() -> Text.literal("The Origin Forge is forming above " + p.getName().getString() + ". Challengers within 20 blocks will be carried up."), true);
         return 1;
@@ -319,7 +319,7 @@ public final class GodForgedCommand {
 
     private static int shogunSummon(CommandContext<ServerCommandSource> c) throws CommandSyntaxException {
         ServerPlayerEntity p = c.getSource().getPlayerOrThrow();
-        String error = dev.azoolotl.godforged.entity.boss.LastShogunEntity.summon(Compat.world(p), p.getPos().add(p.getRotationVector().multiply(1, 0, 1).normalize().multiply(6)));
+        String error = dev.azoolotl.godforged.entity.boss.LastShogunEntity.summon(Compat.world(p), p.getEntityPos().add(p.getRotationVector().multiply(1, 0, 1).normalize().multiply(6)));
         if (error != null) throw new SimpleCommandExceptionType(Text.literal(error)).create();
         c.getSource().sendFeedback(() -> Text.literal("The Last Shogun stirs."), true);
         return 1;

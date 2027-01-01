@@ -33,10 +33,10 @@ public class ShogunsOathItem extends Item {
         sp.setStackInHand(hand, blade); // the oath is one item (stack size 1) and becomes the blade in the same slot
         sp.getInventory().markDirty();
         var w = Compat.world(sp);
-        Fx.sphere(w, ParticleTypes.CRIMSON_SPORE, sp.getPos().add(0, 1, 0), 1.4, 60);
-        Fx.burst(w, ParticleTypes.SWEEP_ATTACK, sp.getPos().add(0, 1, 0), 6, 0.5, 0.0);
-        Compat.sound(w, sp.getPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.6f, 0.6f);
-        Compat.sound(w, sp.getPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 1.0f, 1.6f);
+        Fx.sphere(w, ParticleTypes.CRIMSON_SPORE, sp.getEntityPos().add(0, 1, 0), 1.4, 60);
+        Fx.burst(w, ParticleTypes.SWEEP_ATTACK, sp.getEntityPos().add(0, 1, 0), 6, 0.5, 0.0);
+        Compat.sound(w, sp.getEntityPos(), SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE, 1.6f, 0.6f);
+        Compat.sound(w, sp.getEntityPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 1.0f, 1.6f);
         Msg.chat(sp, "You swear the oath. The Shogun Blade answers.");
         return ActionResult.SUCCESS;
     }

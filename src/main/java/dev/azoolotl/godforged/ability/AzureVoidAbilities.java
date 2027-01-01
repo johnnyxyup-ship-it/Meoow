@@ -64,7 +64,7 @@ public final class AzureVoidAbilities {
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 100, 0, false, true, true));
                     e.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 20, 4, false, false, true)); // brief stun
                 }
-                Vec3d mid = e.getPos().add(0, e.getHeight() * 0.5, 0);
+                Vec3d mid = e.getEntityPos().add(0, e.getHeight() * 0.5, 0);
                 Vec3d to = c.subtract(mid);
                 double d = to.length();
                 // strong inward pull every tick: ordinary movement cannot beat it
@@ -110,7 +110,7 @@ public final class AzureVoidAbilities {
     // ===================================================================== CELESTIAL ANNIHILATION
 
     public static boolean annihilation(ServerPlayerEntity p) {
-        List<UUID> targets = Targeting.nearby(p, p.getPos(), 40).stream()
+        List<UUID> targets = Targeting.nearby(p, p.getEntityPos(), 40).stream()
                 .limit(8).map(Entity::getUuid).collect(Collectors.toList());
         if (targets.isEmpty()) {
             Msg.bar(p, "No valid targets within 40 blocks.");
@@ -135,15 +135,15 @@ public final class AzureVoidAbilities {
         protected boolean step(ServerPlayerEntity p, int t) {
             ServerWorld w = Compat.world(p);
             if (t == 0) {
-                Compat.sound(w, p.getPos(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 1.5f, 0.8f);
-                Props3D.decalRing(w, p.getPos(), "ring_azure_void", 7f, 2.5f, 14, 8);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_ENDER_DRAGON_GROWL, 1.5f, 0.8f);
+                Props3D.decalRing(w, p.getEntityPos(), "ring_azure_void", 7f, 2.5f, 14, 8);
             }
             if (t % 4 != 0) return false;
             int index = t / 4;
             if (index >= total) return true;
             UUID targetId = targets.get(index % targets.size());
             Entity te = w.getEntity(targetId);
-            Vec3d base = te != null ? te.getPos() : p.getPos();
+            Vec3d base = te != null ? te.getEntityPos() : p.getEntityPos();
             ThreadLocalRandom rnd = ThreadLocalRandom.current();
             double top = w.getBottomY() + w.getHeight() - 3;
             double y = Math.min(Math.max(base.y, p.getY()) + 34 + rnd.nextDouble(4), top);
@@ -182,7 +182,7 @@ public final class AzureVoidAbilities {
                 tgt = Targeting.nearest(p, pos, 40);
                 if (tgt != null) target = tgt.getUuid();
             }
-            Vec3d aim = tgt != null ? tgt.getPos().add(0, tgt.getHeight() * 0.5, 0) : pos.add(0, -8, 0);
+            Vec3d aim = tgt != null ? tgt.getEntityPos().add(0, tgt.getHeight() * 0.5, 0) : pos.add(0, -8, 0);
             Vec3d want = aim.subtract(pos).normalize().multiply(1.15); // homing
             vel = vel.multiply(0.55).add(want.multiply(0.45));
             Vec3d next = pos.add(vel);
@@ -197,7 +197,7 @@ public final class AzureVoidAbilities {
             if (t % 2 == 0) Fx.burst(w, ParticleTypes.SOUL_FIRE_FLAME, next, 2, 0.3, 0.02);
 
             if (blocked || (tgt != null && next.distanceTo(aim) < 1.8) || t > 260) {
-                impact(p, w, blocked ? hit.getPos() : next);
+                impact(p, w, blocked ? hit.getEntityPos() : next);
                 return true;
             }
             pos = next;

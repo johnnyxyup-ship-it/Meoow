@@ -145,7 +145,7 @@ public final class BossAttacks {
                     double dist = to.length();
                     if (dist > 5.2 || Math.abs(p.getY() - b.getY()) > 4 || (dist > 0.01 && to.normalize().dotProduct(aim) < 0.2)) continue;
                     b.hurt(p, b.d(12), false);
-                    knock(p, b.getPos(), 1.5, 0.5);
+                    knock(p, b.getEntityPos(), 1.5, 0.5);
                 }
                 Fx.slash(w, ParticleTypes.END_ROD, core.add(aim.multiply(2.4)), aim, 4.6, 20);
                 Fx.burst(w, ParticleTypes.CRIT, core.add(aim.multiply(3)), 24, 0.8, 0.2);
@@ -155,9 +155,9 @@ public final class BossAttacks {
                     Fx.line(w, ParticleTypes.END_ROD, gp.add(side), gp.add(side).add(aim.multiply(3.4)), 0.7);
                 }
                 Fx.debris(w, Blocks.QUARTZ_BLOCK.getDefaultState(), gp.add(aim.multiply(1.6)), 18, 1.2);
-                CameraFx.shake(w, b.getPos(), 20, 0.3f, 5, 0f);
-                Compat.sound(w, b.getPos(), SoundEvents.ENTITY_IRON_GOLEM_ATTACK, 1.6f, 0.6f);
-                Compat.sound(w, b.getPos(), SoundEvents.ITEM_MACE_SMASH_GROUND, 1.0f, 0.8f);
+                CameraFx.shake(w, b.getEntityPos(), 20, 0.3f, 5, 0f);
+                Compat.sound(w, b.getEntityPos(), SoundEvents.ENTITY_IRON_GOLEM_ATTACK, 1.6f, 0.6f);
+                Compat.sound(w, b.getEntityPos(), SoundEvents.ITEM_MACE_SMASH_GROUND, 1.0f, 0.8f);
             }
             return t >= 20;
         }
@@ -188,16 +188,16 @@ public final class BossAttacks {
                     Fx.ring(w, ParticleTypes.END_ROD, origin, 1 + 17.0 * t / 30.0, 24);      // charging
                     glyph(w, ParticleTypes.WAX_ON, origin.add(0, 0.05, 0), 6, t);            // the sigil under the boss
                 }
-                if (t % 10 == 0) CameraFx.shake(w, b.getPos(), 40, 0.15f + 0.01f * t, 8, 0f);
+                if (t % 10 == 0) CameraFx.shake(w, b.getEntityPos(), 40, 0.15f + 0.01f * t, 8, 0f);
             } else if (t == 30) {
                 Wave.spawn(w, origin, ParticleTypes.END_ROD, 18, 20, 0);
                 Wave.spawn(w, origin, ParticleTypes.WAX_ON, 18, 20, 1);
                 Wave.spawn(w, origin, ParticleTypes.WITCH, 14, 18, 3);
                 radial(w, ParticleTypes.WAX_ON, origin, 18, 10, 0.2);                      // light fissures racing outward
                 Fx.sphere(w, ParticleTypes.END_ROD, b.corePos(), 2.0, 50);
-                Compat.sound(w, b.getPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 2.0f, 0.5f);
-                Compat.sound(w, b.getPos(), SoundEvents.BLOCK_ANVIL_LAND, 2.0f, 0.5f);
-                CameraFx.shake(w, b.getPos(), 40, 0.8f, 10, -0.03f);
+                Compat.sound(w, b.getEntityPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 2.0f, 0.5f);
+                Compat.sound(w, b.getEntityPos(), SoundEvents.BLOCK_ANVIL_LAND, 2.0f, 0.5f);
+                CameraFx.shake(w, b.getEntityPos(), 40, 0.8f, 10, -0.03f);
             }
             if (t >= 30 && t < 50) {
                 double r = 18.0 * (t - 29) / 20.0;
@@ -257,12 +257,12 @@ public final class BossAttacks {
                     Compat.particles(w, GEM_FX[o.style], o.pos, 2, 0.08, 0.08, 0.08, 0.01);
                     Compat.particles(w, ParticleTypes.END_ROD, o.pos, 1, 0.02, 0.02, 0.02, 0);
                 }
-                if (t == 12) Compat.sound(w, b.getPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, 2.0f, 0.7f);
+                if (t == 12) Compat.sound(w, b.getEntityPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, 2.0f, 0.7f);
                 if (t == 20) for (Orb o : orbs) Fx.line(w, GEM_FX[o.style], b.corePos(), o.pos, 0.8); // prism beams to each orb
                 return false;
             }
             if (t == 24) {
-                Compat.sound(w, b.getPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 2.0f, 0.6f);
+                Compat.sound(w, b.getEntityPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 2.0f, 0.6f);
                 Fx.burst(w, ParticleTypes.END_ROD, b.corePos(), 30, 1.2, 0.25);
                 Wave.spawn(w, b.corePos(), ParticleTypes.WAX_ON, 4, 5, 0);
             }
@@ -283,7 +283,7 @@ public final class BossAttacks {
                     continue;
                 }
                 alive++;
-                Vec3d aim = tp.getPos().add(0, 1.0, 0);
+                Vec3d aim = tp.getEntityPos().add(0, 1.0, 0);
                 o.vel = o.vel.lerp(aim.subtract(o.pos).normalize().multiply(speed), 0.10);
                 o.pos = o.pos.add(o.vel);
                 Compat.particles(w, GEM_FX[o.style], o.pos, 3, 0.1, 0.1, 0.1, 0.01);
@@ -327,7 +327,7 @@ public final class BossAttacks {
                     if (count++ >= 4) break;
                     b.addZone(ForgemasterEntity.Zone.GRAVITY, ground(b, p.getX() + r.nextDouble(-2, 2), p.getZ() + r.nextDouble(-2, 2)), 4.2, 30, 120, 0, 0);
                 }
-                Compat.sound(b.world(), b.getPos(), SoundEvents.BLOCK_END_PORTAL_SPAWN, 1.6f, 0.7f);
+                Compat.sound(b.world(), b.getEntityPos(), SoundEvents.BLOCK_END_PORTAL_SPAWN, 1.6f, 0.7f);
             }
             return t >= 24;
         }
@@ -354,7 +354,7 @@ public final class BossAttacks {
         public boolean tick(ForgemasterEntity b, int t) {
             ServerWorld w = b.world();
             if (t == 1) {
-                Compat.sound(w, b.getPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 2.0f, 1.2f);
+                Compat.sound(w, b.getEntityPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 2.0f, 1.2f);
                 Fx.implosion(w, ParticleTypes.END_ROD, b.corePos(), 4, 40, 8);
                 Wave.spawn(w, floorOrigin(b), ParticleTypes.WAX_ON, 6, 8, 0);
             }
@@ -388,8 +388,8 @@ public final class BossAttacks {
                     double a = r.nextDouble() * Math.PI * 2, d = r.nextDouble() * (b.radius() - 8);
                     b.addZone(ForgemasterEntity.Zone.FRACTURE, ground(b, b.center().x + Math.cos(a) * d, b.center().z + Math.sin(a) * d), 3.8, 40, 100, 0, 0);
                 }
-                Compat.sound(b.world(), b.getPos(), SoundEvents.ENTITY_ENDERMAN_STARE, 1.6f, 0.5f);
-                CameraFx.shake(b.world(), b.getPos(), 40, 0.4f, 8, 0f);
+                Compat.sound(b.world(), b.getEntityPos(), SoundEvents.ENTITY_ENDERMAN_STARE, 1.6f, 0.5f);
+                CameraFx.shake(b.world(), b.getEntityPos(), 40, 0.4f, 8, 0f);
             }
             return t >= 28;
         }
@@ -432,7 +432,7 @@ public final class BossAttacks {
                     if (t == 8) {
                         int n = 0;
                         for (ServerPlayerEntity p : b.players()) if (n++ < 4) b.addZone(ForgemasterEntity.Zone.BLAST, ground(b, p.getX(), p.getZ()), 3.2, 30, 1, 10f, 1);
-                        Compat.sound(w, b.getPos(), SoundEvents.ENTITY_BLAZE_SHOOT, 2.0f, 0.5f);
+                        Compat.sound(w, b.getEntityPos(), SoundEvents.ENTITY_BLAZE_SHOOT, 2.0f, 0.5f);
                     }
                     return t >= 14;
                 }
@@ -466,9 +466,9 @@ public final class BossAttacks {
                     return t >= 72;
                 }
                 case 2 -> { // VITALIS: heals itself a little (3 times per fight at most) and braces
-                    if (t < 20) Fx.helix(w, ParticleTypes.HAPPY_VILLAGER, b.getPos().add(0, t * 0.3, 0), new Vec3d(0, 1, 0), 2.2, t * 2, 4); // rising leaves
+                    if (t < 20) Fx.helix(w, ParticleTypes.HAPPY_VILLAGER, b.getEntityPos().add(0, t * 0.3, 0), new Vec3d(0, 1, 0), 2.2, t * 2, 4); // rising leaves
                     if (t < 20 && t % 4 == 0) {
-                        Fx.pillar(w, ParticleTypes.HAPPY_VILLAGER, b.getPos(), 6, 0.6);
+                        Fx.pillar(w, ParticleTypes.HAPPY_VILLAGER, b.getEntityPos(), 6, 0.6);
                         Fx.ring(w, ParticleTypes.HAPPY_VILLAGER, floorOrigin(b), 4 + t * 0.2, 20);
                     }
                     if (t == 20) {
@@ -478,7 +478,7 @@ public final class BossAttacks {
                             Fx.burst(w, ParticleTypes.HEART, b.corePos(), 14, 1.0, 0.05);
                         }
                         b.protect(60);
-                        Compat.sound(w, b.getPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, 2.0f, 0.6f);
+                        Compat.sound(w, b.getEntityPos(), SoundEvents.ENTITY_PLAYER_LEVELUP, 2.0f, 0.6f);
                     }
                     return t >= 30;
                 }
@@ -500,10 +500,10 @@ public final class BossAttacks {
                             vex.equipStack(EquipmentSlot.MAINHAND, new ItemStack(Items.IRON_SWORD));
                             w.spawnEntity(vex);
                             b.encounter().minions.add(vex.getUuid());
-                            Fx.burst(w, ParticleTypes.WITCH, vex.getPos(), 20, 0.5, 0.1);
+                            Fx.burst(w, ParticleTypes.WITCH, vex.getEntityPos(), 20, 0.5, 0.1);
                         }
                         if (b.target() != null) b.setTarget(b.target());
-                        Compat.sound(w, b.getPos(), SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, 2.0f, 0.7f);
+                        Compat.sound(w, b.getEntityPos(), SoundEvents.ENTITY_EVOKER_PREPARE_SUMMON, 2.0f, 0.7f);
                     }
                     return t >= 20;
                 }
@@ -513,7 +513,7 @@ public final class BossAttacks {
                         Vec3d zp = ground(b, p.getX() + r.nextDouble(-4, 4), p.getZ() + r.nextDouble(-4, 4));
                         b.addZone(ForgemasterEntity.Zone.BLAST, zp, 4.0, 30, 1, 14f, 5);
                         Fx.line(w, ParticleTypes.FLAME, zp.add(r.nextDouble(-3, 3), 28, r.nextDouble(-3, 3)), zp.add(0, 1, 0), 1.3); // the streak it will fall along
-                        Compat.sound(w, b.getPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.4f, 0.5f);
+                        Compat.sound(w, b.getEntityPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.4f, 0.5f);
                     }
                     return t >= 36;
                 }
@@ -527,7 +527,7 @@ public final class BossAttacks {
                         Fx.line(w, ParticleTypes.END_ROD, core.subtract(side), core.add(beamDir.multiply(len)).subtract(side), 1.6);
                     }
                     if (t == 34) {
-                        Compat.sound(w, b.getPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 3.0f, 1.6f);
+                        Compat.sound(w, b.getEntityPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 3.0f, 1.6f);
                         Vec3d g0 = new Vec3d(b.getX(), b.floorY() + 0.2, b.getZ());
                         Fx.line(w, ParticleTypes.SMOKE, g0, g0.add(beamDir.multiply(len)), 0.8);          // scorch line on the floor
                         Fx.debris(w, Blocks.GOLD_BLOCK.getDefaultState(), g0.add(beamDir.multiply(5)), 14, 1.4);
@@ -548,10 +548,10 @@ public final class BossAttacks {
                                 Vec3d lateral = v.subtract(beamDir.multiply(proj));
                                 if (lateral.length() <= 1.8 && Math.abs(p.getY() - b.getY()) < 5) {
                                     b.hurt(p, b.d(16), true);
-                                    knock(p, p.getPos().subtract(lateral.normalize().multiply(0.5)), 1.8, 0.6);
+                                    knock(p, p.getEntityPos().subtract(lateral.normalize().multiply(0.5)), 1.8, 0.6);
                                 }
                             }
-                            CameraFx.shake(w, b.getPos(), 40, 0.8f, 8, 0f);
+                            CameraFx.shake(w, b.getEntityPos(), 40, 0.8f, 8, 0f);
                         }
                     }
                     return t >= 44;
@@ -593,7 +593,7 @@ public final class BossAttacks {
                     Fx.implosion(w, ParticleTypes.PORTAL, b.corePos(), 12, 34, 10);
                     Fx.ring(w, ParticleTypes.REVERSE_PORTAL, origin, 2 + 18.0 * (1 - t / 50.0), 40);
                 }
-                if (t % 8 == 0) CameraFx.shake(w, b.getPos(), 40, 0.15f + 0.4f * t / 50f, 10, 0f);
+                if (t % 8 == 0) CameraFx.shake(w, b.getEntityPos(), 40, 0.15f + 0.4f * t / 50f, 10, 0f);
             } else if (t == 50) {
                 Wave.spawn(w, origin, ParticleTypes.END_ROD, 20, 12, 0);
                 Wave.spawn(w, origin, ParticleTypes.WITCH, 20, 12, 1);
@@ -601,8 +601,8 @@ public final class BossAttacks {
                 radial(w, ParticleTypes.WITCH, origin, 20, 8, 0.4);                         // fissures
                 Fx.debris(w, Blocks.QUARTZ_BLOCK.getDefaultState(), origin.add(0, 0.5, 0), 40, 3.0);
                 Fx.burst(w, ParticleTypes.EXPLOSION_EMITTER, b.corePos(), 1, 0, 0);
-                Compat.sound(w, b.getPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 3.0f, 0.5f);
-                CameraFx.shake(w, b.getPos(), 48, 1.2f, 12, -0.05f);
+                Compat.sound(w, b.getEntityPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 3.0f, 0.5f);
+                CameraFx.shake(w, b.getEntityPos(), 48, 1.2f, 12, -0.05f);
             }
             if (t >= 50 && t < 62) {
                 double r = 20.0 * (t - 49) / 12.0;
@@ -674,8 +674,8 @@ public final class BossAttacks {
                     b.addZone(ForgemasterEntity.Zone.BLAST, new Vec3d(c.x + Math.cos(a) * (b.radius() - 8), b.floorY(), c.z + Math.sin(a) * (b.radius() - 8)),
                             5.5, 60 + 8 * k, 1, 16f, k + 1);
                 }
-                Compat.sound(b.world(), b.getPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 3.0f, 0.6f);
-                CameraFx.shake(b.world(), b.getPos(), 48, 0.5f, 10, 0f);
+                Compat.sound(b.world(), b.getEntityPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 3.0f, 0.6f);
+                CameraFx.shake(b.world(), b.getEntityPos(), 48, 0.5f, 10, 0f);
             }
             if (t >= 2 && t < 2 + 60 + 8 * 6 && t % 4 == 0) { // each pillar feeds its zone with a beam in the gem's colour
                 Vec3d c = b.center();
@@ -739,9 +739,9 @@ public final class BossAttacks {
                 }
                 if (t == 50) {
                     b.scheduleTempRemoval(165);
-                    Compat.sound(w, b.getPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, 3.0f, 0.5f);
-                    Compat.sound(w, b.getPos(), SoundEvents.BLOCK_ANVIL_PLACE, 2.0f, 0.6f);
-                    CameraFx.shake(w, b.getPos(), 48, 0.8f, 10, 0f);
+                    Compat.sound(w, b.getEntityPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, 3.0f, 0.5f);
+                    Compat.sound(w, b.getEntityPos(), SoundEvents.BLOCK_ANVIL_PLACE, 2.0f, 0.6f);
+                    CameraFx.shake(w, b.getEntityPos(), 48, 0.8f, 10, 0f);
                 }
                 if (t % 2 == 0) for (int sc : sectors) Fx.debris(w, Blocks.AMETHYST_BLOCK.getDefaultState(), arc(b, sc, 0, 12.5).add(0, h, 0), 10, 3.0);
             }
@@ -782,7 +782,7 @@ public final class BossAttacks {
                     Fx.pillar(w, ParticleTypes.END_ROD, g, 7, 1.0);
                     Fx.line(w, ParticleTypes.END_ROD, b.corePos(), g.add(0, 1, 0), 1.4); // the judgement is aimed
                 }
-                if (t == 0) Compat.sound(w, b.getPos(), SoundEvents.BLOCK_BELL_RESONATE, 2.0f, 0.6f);
+                if (t == 0) Compat.sound(w, b.getEntityPos(), SoundEvents.BLOCK_BELL_RESONATE, 2.0f, 0.6f);
             }
             for (int k = 0; k < 4; k++) {
                 if (t == 20 + 18 * k) {
@@ -790,7 +790,7 @@ public final class BossAttacks {
                         ServerPlayerEntity p = find(b, u);
                         if (p != null) b.addZone(ForgemasterEntity.Zone.BLAST, ground(b, p.getX(), p.getZ()), 3.6, 12, 1, 14f, 6);
                     }
-                    Compat.sound(w, b.getPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.4f, 0.5f);
+                    Compat.sound(w, b.getEntityPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.4f, 0.5f);
                 }
             }
             return t >= 20 + 18 * 3 + 16;
@@ -834,16 +834,16 @@ public final class BossAttacks {
                     for (int k = 0; k < 6; k++) Fx.line(w, GEM_FX[(k + 1) % 6], pillar(b, k).add(0, Arena.PILLAR_HEIGHT + 1, 0), b.corePos(), 1.6); // the pillars feed the core
                     glyph(w, ParticleTypes.WAX_ON, floorOrigin(b), 8 + 6.0 * (1 - t / 110.0), t);
                 }
-                if (t % 10 == 0) CameraFx.shake(w, b.getPos(), 64, 0.2f + 0.6f * t / 110f, 12, 0f);
-                if (t == 0) Compat.sound(w, b.getPos(), SoundEvents.ENTITY_WITHER_SPAWN, 3.0f, 0.5f);
-                if (t == 60) Compat.sound(w, b.getPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 3.0f, 0.5f);
+                if (t % 10 == 0) CameraFx.shake(w, b.getEntityPos(), 64, 0.2f + 0.6f * t / 110f, 12, 0f);
+                if (t == 0) Compat.sound(w, b.getEntityPos(), SoundEvents.ENTITY_WITHER_SPAWN, 3.0f, 0.5f);
+                if (t == 60) Compat.sound(w, b.getEntityPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 3.0f, 0.5f);
             } else if (t == 110) {
                 for (ServerPlayerEntity p : b.players()) {
                     boolean safe = false;
                     for (int k = 0; k < 6 && !safe; k++) safe = hd(p, pillar(b, k)) <= 3.7;
                     if (safe) continue;
                     b.hurt(p, b.d(60), true);
-                    knock(p, b.getPos(), 3.0, 1.2);
+                    knock(p, b.getEntityPos(), 3.0, 1.2);
                 }
                 Vec3d o = floorOrigin(b);
                 Wave.spawn(w, o, ParticleTypes.END_ROD, b.radius(), 18, 0);
@@ -853,9 +853,9 @@ public final class BossAttacks {
                 Fx.sphere(w, ParticleTypes.END_ROD, b.corePos(), 4.0, 140);
                 radial(w, ParticleTypes.END_ROD, o, b.radius(), 12, 0.1);
                 radial(w, ParticleTypes.WAX_ON, o, b.radius() * 0.8, 12, 0.35);
-                Compat.sound(w, b.getPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 3.0f, 0.4f);
-                Compat.sound(w, b.getPos(), SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, 3.0f, 0.5f);
-                CameraFx.shake(w, b.getPos(), 80, 2.2f, 20, -0.08f);
+                Compat.sound(w, b.getEntityPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 3.0f, 0.4f);
+                Compat.sound(w, b.getEntityPos(), SoundEvents.ENTITY_DRAGON_FIREBALL_EXPLODE, 3.0f, 0.5f);
+                CameraFx.shake(w, b.getEntityPos(), 80, 2.2f, 20, -0.08f);
                 b.expose(160, true); // exhausted: double damage for 8 seconds
             }
             return t >= 116;

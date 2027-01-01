@@ -143,7 +143,7 @@ public class ForgemasterEntity extends HostileEntity {
         return (dataTracker.get(FLAGS) & f) != 0;
     }
 
-    private void setFlag(int f, boolean on) {
+    private void setBossFlag(int f, boolean on) {
         int v = dataTracker.get(FLAGS);
         dataTracker.set(FLAGS, on ? (v | f) : (v & ~f));
     }
@@ -204,7 +204,7 @@ public class ForgemasterEntity extends HostileEntity {
     }
 
     public Vec3d corePos() {
-        return getPos().add(0, getHeight() * 0.62, 0);
+        return getEntityPos().add(0, getHeight() * 0.62, 0);
     }
 
     public float healthFraction() {
@@ -240,7 +240,7 @@ public class ForgemasterEntity extends HostileEntity {
     public void expose(int ticks, boolean finalWindow) {
         vulnerableUntil = Math.max(vulnerableUntil, age + ticks);
         finalExhaust = finalWindow;
-        Compat.sound(world(), getPos(), SoundEvents.BLOCK_BEACON_DEACTIVATE, 2.0f, 0.5f);
+        Compat.sound(world(), getEntityPos(), SoundEvents.BLOCK_BEACON_DEACTIVATE, 2.0f, 0.5f);
         say("The core is exposed!");
     }
 
@@ -310,14 +310,14 @@ public class ForgemasterEntity extends HostileEntity {
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
         if (encounter == null || state == State.AWAKENING || state == State.TRANSITION || state == State.DYING || flag(F_INVULN)) {
             Fx.burst(world, ParticleTypes.END_ROD, corePos(), 4, 0.6, 0.05);
-            Compat.sound(world, getPos(), SoundEvents.BLOCK_ANVIL_LAND, 0.5f, 1.8f); // deflected
+            Compat.sound(world, getEntityPos(), SoundEvents.BLOCK_ANVIL_LAND, 0.5f, 1.8f); // deflected
             return false;
         }
         float amt = amount;
         if (protectedUntil > age) { // Ancient Protection: the barrier flares where it is struck
             amt *= 0.35f;
             Fx.burst(world, ParticleTypes.END_ROD, corePos().add((random.nextDouble() - 0.5) * 3, (random.nextDouble() - 0.5) * 2, (random.nextDouble() - 0.5) * 3), 6, 0.2, 0.05);
-            Compat.sound(world, getPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_HIT, 0.8f, 1.6f);
+            Compat.sound(world, getEntityPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_HIT, 0.8f, 1.6f);
         }
         if (vulnerableUntil > age) amt *= finalExhaust ? 2.0f : 1.6f;             // exposed core
         amt *= protectionMultiplier(source);                                      // invisible Protection IV on a full set
@@ -369,10 +369,10 @@ public class ForgemasterEntity extends HostileEntity {
         tickZones(w);
         ambientFx(w);
         if (protectedUntil > age) {
-            setFlag(F_PROTECTED, true);
+            setBossFlag(F_PROTECTED, true);
             if (age % 4 == 0) Fx.sphere(w, ParticleTypes.END_ROD, corePos(), 3.4, 22);
-        } else setFlag(F_PROTECTED, false);
-        setFlag(F_VULNERABLE, vulnerableUntil > age);
+        } else setBossFlag(F_PROTECTED, false);
+        setBossFlag(F_VULNERABLE, vulnerableUntil > age);
 
         switch (state) {
             case AWAKENING -> tickAwakening(w);
@@ -449,12 +449,12 @@ public class ForgemasterEntity extends HostileEntity {
     }
 
     public void moveTowards(Vec3d goal, double speed) {
-        Vec3d to = goal.subtract(getPos());
+        Vec3d to = goal.subtract(getEntityPos());
         double dist = to.length();
         Vec3d want = dist < 0.25 ? Vec3d.ZERO : to.multiply(Math.min(speed, dist * 0.2) / dist);
         setVelocity(getVelocity().lerp(want, 0.12));
         Vec3d c = center();
-        if (Math.hypot(getX() - c.x, getZ() - c.z) > radius() - 6) setVelocity(getVelocity().add(c.subtract(getPos()).normalize().multiply(0.02))); // soft leash
+        if (Math.hypot(getX() - c.x, getZ() - c.z) > radius() - 6) setVelocity(getVelocity().add(c.subtract(getEntityPos()).normalize().multiply(0.02))); // soft leash
     }
 
     // ------------------------------------------------------------------ idle / attack selection
@@ -548,11 +548,11 @@ public class ForgemasterEntity extends HostileEntity {
         encounter.arena.removeTemps(world());
         transitionTo = to;
         transitionLen = to == 2 ? 100 : 120;
-        setFlag(F_TRANSITION, true);
-        setFlag(F_INVULN, true);
+        setBossFlag(F_TRANSITION, true);
+        setBossFlag(F_INVULN, true);
         enter(State.TRANSITION);
         ServerWorld w = world();
-        Compat.sound(w, getPos(), to == 2 ? SoundEvents.ENTITY_ENDER_DRAGON_GROWL : SoundEvents.ENTITY_WITHER_SPAWN, 3.0f, to == 2 ? 0.6f : 0.8f);
+        Compat.sound(w, getEntityPos(), to == 2 ? SoundEvents.ENTITY_ENDER_DRAGON_GROWL : SoundEvents.ENTITY_WITHER_SPAWN, 3.0f, to == 2 ? 0.6f : 0.8f);
         say(to == 2 ? "The armour cracks - The Shattered God!" : "The Source awakens!");
     }
 
@@ -566,18 +566,18 @@ public class ForgemasterEntity extends HostileEntity {
             Fx.burst(w, transitionTo == 2 ? ParticleTypes.PORTAL : ParticleTypes.WAX_ON, core, 12, 1.4, 0.3);
             Fx.debris(w, Blocks.GOLD_BLOCK.getDefaultState(), core, 12, 1.6); // armour fragments flying off
         }
-        if (t % 10 == 0) CameraFx.shake(w, getPos(), 48, 0.25f + 0.55f * prog, 12, 0f);
-        if (t == transitionLen - 12) Compat.sound(w, getPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 3.0f, 0.5f);
+        if (t % 10 == 0) CameraFx.shake(w, getEntityPos(), 48, 0.25f + 0.55f * prog, 12, 0f);
+        if (t == transitionLen - 12) Compat.sound(w, getEntityPos(), SoundEvents.BLOCK_BEACON_POWER_SELECT, 3.0f, 0.5f);
         if (t >= transitionLen) {
             dataTracker.set(PHASE, transitionTo);
             encounter.arena.evolve(transitionTo);
-            setFlag(F_TRANSITION, false);
-            setFlag(F_INVULN, false);
+            setBossFlag(F_TRANSITION, false);
+            setBossFlag(F_INVULN, false);
             Wave.spawn(w, new Vec3d(getX(), floorY() + 0.2, getZ()), ParticleTypes.END_ROD, radius(), 14, 0);
             Wave.spawn(w, new Vec3d(getX(), floorY() + 0.2, getZ()), transitionTo == 2 ? ParticleTypes.PORTAL : ParticleTypes.WAX_ON, radius() * 0.7, 12, 2);
             Fx.burst(w, ParticleTypes.EXPLOSION_EMITTER, core, 1, 0, 0);
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 3.0f, 0.5f);
-            CameraFx.shake(w, getPos(), 60, 1.6f, 16, -0.05f);
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 3.0f, 0.5f);
+            CameraFx.shake(w, getEntityPos(), 60, 1.6f, 16, -0.05f);
             enter(State.IDLE);
             stateTick = -20; // brief grace before the first attack of the new phase
         }
@@ -588,17 +588,17 @@ public class ForgemasterEntity extends HostileEntity {
     private void tickAwakening(ServerWorld w) {
         ServerPlayerEntity t = players.isEmpty() ? null : players.get(0);
         if (stateTick == 1) {
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_WARDEN_EMERGE, 3.0f, 0.6f);
-            Compat.sound(w, getPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 3.0f, 0.5f);
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_WARDEN_EMERGE, 3.0f, 0.6f);
+            Compat.sound(w, getEntityPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 3.0f, 0.5f);
             refreshPlayers();
         }
         Vec3d core = corePos();
         if (stateTick % 4 == 0) Fx.implosion(w, ParticleTypes.END_ROD, core, 6, 40, 10);
-        if (stateTick % 20 == 0) CameraFx.shake(w, getPos(), 48, 0.2f + stateTick * 0.004f, 14, 0f);
+        if (stateTick % 20 == 0) CameraFx.shake(w, getEntityPos(), 48, 0.2f + stateTick * 0.004f, 14, 0f);
         if (stateTick == 60) say("The First Forgemaster awakens.");
         if (stateTick >= 80) {
-            setFlag(F_AWAKENING, false);
-            setFlag(F_INVULN, false);
+            setBossFlag(F_AWAKENING, false);
+            setBossFlag(F_INVULN, false);
             Wave.spawn(w, new Vec3d(getX(), floorY() + 0.2, getZ()), ParticleTypes.END_ROD, radius(), 12, 0);
             enter(State.IDLE);
         }
@@ -614,8 +614,8 @@ public class ForgemasterEntity extends HostileEntity {
         zones.clear();
         encounter.arena.removeTemps(world());
         setHealth(1f);
-        setFlag(F_DYING, true);
-        setFlag(F_INVULN, true);
+        setBossFlag(F_DYING, true);
+        setBossFlag(F_INVULN, true);
         enter(State.DYING);
         say("The Forgemaster falters...");
     }
@@ -629,18 +629,18 @@ public class ForgemasterEntity extends HostileEntity {
             Fx.debris(w, Blocks.GOLD_BLOCK.getDefaultState(), core.add(0, 0.5, 0), 10, 1.8);
         }
         if (stateTick % 12 == 0) {
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 1.5f, 0.6f + stateTick * 0.004f);
-            CameraFx.shake(w, getPos(), 48, 0.4f + stateTick * 0.01f, 12, 0f);
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_GENERIC_EXPLODE, 1.5f, 0.6f + stateTick * 0.004f);
+            CameraFx.shake(w, getEntityPos(), 48, 0.4f + stateTick * 0.01f, 12, 0f);
         }
         if (stateTick >= 100) {
             Fx.burst(w, ParticleTypes.EXPLOSION_EMITTER, core, 1, 0, 0);
             Fx.sphere(w, ParticleTypes.END_ROD, core, 2.0, 120);
             Fx.sphere(w, ParticleTypes.WAX_ON, core, 3.0, 100);
             Wave.spawn(w, new Vec3d(getX(), floorY() + 0.2, getZ()), ParticleTypes.WAX_ON, radius(), 16, 0);
-            Compat.sound(w, getPos(), SoundEvents.ENTITY_WITHER_DEATH, 3.0f, 0.7f);
-            Compat.sound(w, getPos(), SoundEvents.ITEM_TOTEM_USE, 3.0f, 0.6f);
-            CameraFx.shake(w, getPos(), 64, 2.0f, 20, 0.06f);
-            encounter.onBossDefeated(getPos());
+            Compat.sound(w, getEntityPos(), SoundEvents.ENTITY_WITHER_DEATH, 3.0f, 0.7f);
+            Compat.sound(w, getEntityPos(), SoundEvents.ITEM_TOTEM_USE, 3.0f, 0.6f);
+            CameraFx.shake(w, getEntityPos(), 64, 2.0f, 20, 0.06f);
+            encounter.onBossDefeated(getEntityPos());
             discard();
         }
     }
@@ -765,6 +765,6 @@ public class ForgemasterEntity extends HostileEntity {
         Vec3d core = corePos();
         int phase = getPhase();
         Fx.burst(w, phase == 1 ? ParticleTypes.END_ROD : phase == 2 ? ParticleTypes.PORTAL : ParticleTypes.WAX_ON, core, phase + 1, 0.5, 0.04);
-        if (phase >= 2 && age % 20 == 0) Fx.burst(w, ParticleTypes.END_ROD, getPos().add(0, getHeight() * 0.9, 0), 2, 0.4, 0.02); // eyes
+        if (phase >= 2 && age % 20 == 0) Fx.burst(w, ParticleTypes.END_ROD, getEntityPos().add(0, getHeight() * 0.9, 0), 2, 0.4, 0.02); // eyes
     }
 }

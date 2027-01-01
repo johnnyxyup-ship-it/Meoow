@@ -97,7 +97,7 @@ public final class GemSelectHandler extends GenericContainerScreenHandler {
         String serial = DivineRegistry.claimAvailable(gem.id, sp.getUuid(), "Forgemaster's Core");
         if (serial == null) {
             Msg.bar(sp, "The " + gem.displayName() + " gem is no longer available.");
-            Compat.sound(Compat.world(sp), sp.getPos(), SoundEvents.BLOCK_ANVIL_LAND, 0.8f, 1.6f);
+            Compat.sound(Compat.world(sp), sp.getEntityPos(), SoundEvents.BLOCK_ANVIL_LAND, 0.8f, 1.6f);
             refresh();
             return;
         }
@@ -106,8 +106,8 @@ public final class GemSelectHandler extends GenericContainerScreenHandler {
         GemGuard.syncAll(Compat.server(sp));
         var w = Compat.world(sp);
         GemFx.activation(sp, gem, 1);
-        Fx.sphere(w, GemFx.palette(gem.id).main(), sp.getPos().add(0, 1, 0), 1.3, 60);
-        Compat.sound(w, sp.getPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 1.4f, 1.3f);
+        Fx.sphere(w, GemFx.palette(gem.id).main(), sp.getEntityPos().add(0, 1, 0), 1.3, 60);
+        Compat.sound(w, sp.getEntityPos(), SoundEvents.BLOCK_BEACON_ACTIVATE, 1.4f, 1.3f);
         Msg.chat(sp, "The " + gem.displayName() + " gem is yours. Right-click it to attune it.");
         sp.closeHandledScreen();
     }

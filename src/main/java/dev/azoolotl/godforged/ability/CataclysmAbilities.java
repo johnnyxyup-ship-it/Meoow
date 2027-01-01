@@ -32,7 +32,7 @@ public final class CataclysmAbilities {
     // ===================================================================== ORBITAL STRIKE CANNON
 
     public static boolean orbital(ServerPlayerEntity p) {
-        LivingEntity target = Targeting.nearest(p, p.getPos(), 40);
+        LivingEntity target = Targeting.nearest(p, p.getEntityPos(), 40);
         if (target == null) {
             Msg.bar(p, "No valid target within 40 blocks.");
             return false;
@@ -44,8 +44,8 @@ public final class CataclysmAbilities {
         Vec3d from = new Vec3d(target.getX(), target.getY() + 1.5, target.getZ());
         HitResult ceiling = w.raycast(new RaycastContext(from, new Vec3d(from.x, planeY + 1.5, from.z),
                 RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
-        if (ceiling.getType() != HitResult.Type.MISS) planeY = Math.max(target.getY() + 3, ceiling.getPos().y - 1.4);
-        Compat.sound(w, p.getPos(), SoundEvents.ENTITY_ITEM_BREAK, 1.4f, 1.0f); // the rod-snap cue
+        if (ceiling.getType() != HitResult.Type.MISS) planeY = Math.max(target.getY() + 3, ceiling.getEntityPos().y - 1.4);
+        Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_ITEM_BREAK, 1.4f, 1.0f); // the rod-snap cue
         Scheduler.add(p.getUuid(), new Orbital(p.getUuid(), new Vec3d(target.getX(), planeY, target.getZ()), target.getY() + 0.5), false);
         return true;
     }
@@ -150,9 +150,9 @@ public final class CataclysmAbilities {
                             RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, b.tnt));
                     if (hit.getType() != HitResult.Type.MISS || k > 100) {
                         if (hit.getType() != HitResult.Type.MISS) {
-                            b.x = hit.getPos().x;
-                            b.y = hit.getPos().y;
-                            b.z = hit.getPos().z;
+                            b.x = hit.getEntityPos().x;
+                            b.y = hit.getEntityPos().y;
+                            b.z = hit.getEntityPos().z;
                         } else {
                             b.x = nx;
                             b.y = ny;
@@ -233,8 +233,8 @@ public final class CataclysmAbilities {
             Msg.bar(p, "No block within 96 blocks.");
             return false;
         }
-        Compat.sound(w, p.getPos(), SoundEvents.ENTITY_ITEM_BREAK, 1.4f, 1.0f); // the rod-snap cue
-        Scheduler.add(p.getUuid(), new StabShot(p.getUuid(), hit.getPos()), false);
+        Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_ITEM_BREAK, 1.4f, 1.0f); // the rod-snap cue
+        Scheduler.add(p.getUuid(), new StabShot(p.getUuid(), hit.getEntityPos()), false);
         return true;
     }
 
@@ -255,7 +255,7 @@ public final class CataclysmAbilities {
             ServerWorld w = Compat.world(p);
             if (t == 0) {
                 Compat.sound(w, at, SoundEvents.BLOCK_BEACON_ACTIVATE, 2.5f, 0.5f);
-                Compat.sound(w, p.getPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.5f, 0.5f);
+                Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, 1.5f, 0.5f);
                 Fx.burst(w, ParticleTypes.SONIC_BOOM, p.getEyePos().add(p.getRotationVector().multiply(1.5)), 1, 0, 0);
             }
             if (t < TRAIL_TICKS) {
@@ -277,7 +277,7 @@ public final class CataclysmAbilities {
             // 1) explosion + damage; entities are captured BEFORE the terrain disappears
             List<LivingEntity> hit = Targeting.nearby(p, at, RADIUS);
             for (LivingEntity e : hit) {
-                double d = e.getPos().distanceTo(at);
+                double d = e.getEntityPos().distanceTo(at);
                 Combat.hit(p, e, (float) (DAMAGE_CENTER - (DAMAGE_CENTER - DAMAGE_EDGE) * Math.min(1.0, d / RADIUS)));
                 if (e.isAlive()) Compat.ignite(e, 4);
             }

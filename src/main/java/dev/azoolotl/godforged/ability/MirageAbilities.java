@@ -172,10 +172,10 @@ public final class MirageAbilities {
                 formation.add(a);
                 copyGear(p, clone);
                 copyEffects(p, clone);
-                Props3D.mirrorFlash(w, clone.getPos(), p.getYaw() + 180f);
+                Props3D.mirrorFlash(w, clone.getEntityPos(), p.getYaw() + 180f);
             }
-            Compat.sound(w, p.getPos(), SoundEvents.ENTITY_ILLUSIONER_CAST_SPELL, 1.4f, 1.1f);
-            Compat.sound(w, p.getPos(), SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE, 1.4f, 1.0f);
+            Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_ILLUSIONER_CAST_SPELL, 1.4f, 1.1f);
+            Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_ILLUSIONER_MIRROR_MOVE, 1.4f, 1.0f);
             CameraFx.owner(p, 0.2f, 6, 0.04f);
         }
 
@@ -204,7 +204,7 @@ public final class MirageAbilities {
         private double groundY(ServerWorld w, double x, double y, double z, Entity ref) {
             HitResult hit = w.raycast(new RaycastContext(new Vec3d(x, y + 2.5, z), new Vec3d(x, y - 6, z),
                     RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, ref));
-            return hit.getType() == HitResult.Type.MISS ? y : hit.getPos().y;
+            return hit.getType() == HitResult.Type.MISS ? y : hit.getEntityPos().y;
         }
 
         @Override
@@ -232,7 +232,7 @@ public final class MirageAbilities {
         private LivingEntity nearestFoe(ServerPlayerEntity p, LivingEntity c) {
             LivingEntity best = null;
             double bd = 14 * 14;
-            for (LivingEntity e : Targeting.nearby(p, c.getPos(), 14)) {
+            for (LivingEntity e : Targeting.nearby(p, c.getEntityPos(), 14)) {
                 double d = e.squaredDistanceTo(c);
                 if (d < bd) {
                     bd = d;
@@ -247,13 +247,13 @@ public final class MirageAbilities {
             LivingEntity foe = nearestFoe(p, c);
             Vec3d goal;
             double yawRad = Math.toRadians(p.getYaw());
-            if (foe != null) goal = foe.getPos();
-            else goal = p.getPos().add(Math.cos(slot + yawRad) * 3.2, 0, Math.sin(slot + yawRad) * 3.2);
+            if (foe != null) goal = foe.getEntityPos();
+            else goal = p.getEntityPos().add(Math.cos(slot + yawRad) * 3.2, 0, Math.sin(slot + yawRad) * 3.2);
             if (c.squaredDistanceTo(p) > 26 * 26) { // lost: step back to the caster
                 Compat.teleport(c, p.getX() + Math.cos(slot) * 2.5, p.getY(), p.getZ() + Math.sin(slot) * 2.5);
                 return;
             }
-            Vec3d to = goal.subtract(c.getPos());
+            Vec3d to = goal.subtract(c.getEntityPos());
             double len = Math.hypot(to.x, to.z);
             double stop = foe != null ? 1.6 : 1.1;
             boolean sprint = foe != null || p.isSprinting();
@@ -304,10 +304,10 @@ public final class MirageAbilities {
             if (crit) dmg *= 1.5;
             clone.swingHand(Hand.MAIN_HAND);
             foe.damage(w, p.getDamageSources().playerAttack(p), (float) dmg); // credited to (and protected by) the caster, reduced by the victim's armour
-            Combat.knock(foe, clone.getPos(), 0.45, 0.25, null);
-            Vec3d at = foe.getPos().add(0, foe.getHeight() * 0.5, 0);
+            Combat.knock(foe, clone.getEntityPos(), 0.45, 0.25, null);
+            Vec3d at = foe.getEntityPos().add(0, foe.getHeight() * 0.5, 0);
             if (crit) Fx.burst(w, ParticleTypes.CRIT, at, 10, 0.3, 0.2);
-            Compat.sound(w, foe.getPos(), crit ? SoundEvents.ENTITY_PLAYER_ATTACK_CRIT : SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 0.9f, 1.0f);
+            Compat.sound(w, foe.getEntityPos(), crit ? SoundEvents.ENTITY_PLAYER_ATTACK_CRIT : SoundEvents.ENTITY_PLAYER_ATTACK_STRONG, 0.9f, 1.0f);
         }
 
         @Override
@@ -320,7 +320,7 @@ public final class MirageAbilities {
     // ===================================================================== REALITY BREAK
 
     public static boolean realityBreak(ServerPlayerEntity p) {
-        if (Targeting.nearby(p, p.getPos(), 14).isEmpty()) {
+        if (Targeting.nearby(p, p.getEntityPos(), 14).isEmpty()) {
             Msg.bar(p, "No enemies in range.");
             return false;
         }
@@ -355,7 +355,7 @@ public final class MirageAbilities {
         @Override
         protected boolean step(ServerPlayerEntity p, int t) {
             ServerWorld w = Compat.world(p);
-            Vec3d c = p.getPos();
+            Vec3d c = p.getEntityPos();
             if (t == 0) {
                 Compat.sound(w, c, SoundEvents.ENTITY_ILLUSIONER_PREPARE_MIRROR, 1.8f, 0.7f);
                 Compat.sound(w, c, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, 1.6f, 0.5f);
@@ -377,7 +377,7 @@ public final class MirageAbilities {
                         CameraFx.owner(vp, 1.6f, 40, -0.08f);
                         Msg.chat(vp, "REALITY BREAKS! You cannot hurt anyone for " + Config.mirageBreakSeconds + " seconds.");
                     }
-                    Fx.burst(w, ParticleTypes.REVERSE_PORTAL, e.getPos().add(0, e.getHeight() * 0.5, 0), 40, 0.5, 0.4);
+                    Fx.burst(w, ParticleTypes.REVERSE_PORTAL, e.getEntityPos().add(0, e.getHeight() * 0.5, 0), 40, 0.5, 0.4);
                 }
                 Fx.sphere(w, ParticleTypes.WITCH, c.add(0, 1, 0), 3.0, 120);
                 Fx.debris(w, Blocks.AMETHYST_BLOCK.getDefaultState(), c.add(0, 1.5, 0), 70, 3.0);
@@ -394,7 +394,7 @@ public final class MirageAbilities {
                     Entity e = w.getEntity(u);
                     if (e instanceof LivingEntity le && le.isAlive()) {
                         Compat.launch(le, new Vec3d(0, Math.min(0, le.getVelocity().y), 0));
-                        if (since % 10 == 0) Fx.ring(w, ParticleTypes.END_ROD, le.getPos().add(0, 0.1, 0), 1.0, 10);
+                        if (since % 10 == 0) Fx.ring(w, ParticleTypes.END_ROD, le.getEntityPos().add(0, 0.1, 0), 1.0, 10);
                     }
                 }
             }
