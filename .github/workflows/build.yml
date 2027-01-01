@@ -88,16 +88,21 @@ jobs:
           def patch(rel, pairs):
               path = root / rel
               text = path.read_text()
-              original = text
+              before = text
               for old, new in pairs:
-                  if old not in text:
-                      print(f"NOTE: pattern not present in {rel}: {old}")
                   text = text.replace(old, new)
-              if text != original:
+              if text != before:
                   path.write_text(text)
-                  print(f"Patched {rel}")
+                  print("Patched " + rel)
 
-          # Raycast HitResult / BlockHitResult still expose getPos(); getEntityPos is for entities.
+          def add_import(rel, anchor, statement):
+              path = root / rel
+              text = path.read_text()
+              if statement not in text:
+                  text = text.replace(anchor, anchor + chr(10) + statement)
+                  path.write_text(text)
+
+          # HitResult keeps getPos(); entity instances use getEntityPos().
           hit_result_vars = {
               "entity/boss/LastShogunEntity.java": ["r"],
               "entity/Targeting.java": ["h"],
@@ -109,93 +114,92 @@ jobs:
           for rel, names in hit_result_vars.items():
               path = root / rel
               text = path.read_text()
-              original = text
+              before = text
               for name in names:
-                  text = re.sub(r"\\b" + re.escape(name) + r"\\.getEntityPos\\(\\)", name + ".getPos()", text)
-              if text != original:
+                  pattern = r"\\b" + re.escape(name) + r"\\.getEntityPos\\(\\)"
+                  text = re.sub(pattern, name + ".getPos()", text)
+              if text != before:
                   path.write_text(text)
-                  print(f"Restored HitResult.getPos in {rel}")
+                  print("Restored HitResult.getPos in " + rel)
 
           patch("entity/boss/ForgeProps.java", [
               ("b.getPos()", "b.getEntityPos()"),
               ("b::getPos", "b::getEntityPos"),
           ])
 
-          # Qualify the config type in boss sources to avoid any simple-name shadowing.
+          # Fully qualify boss config access without changing unrelated identifiers.
           for rel in ["entity/boss/ForgemasterEntity.java", "entity/boss/LastShogunEntity.java"]:
               path = root / rel
-              text = path.read_text().replace("Config.", "dev.azoolotl.godforged.data.Config.")
+              text = path.read_text()
+              text = re.sub(r"(?<![\\w.])Config\\.", "dev.azoolotl.godforged.data.Config.", text)
               path.write_text(text)
 
-          patch("effect/Disp.java", [
-              ("executeWithPrefix(", "parseAndExecute("),
-          ])
-          patch("ability/MirageAbilities.java", [
-              ("executeWithPrefix(", "parseAndExecute("),
-          ])
+          patch("effect/Disp.java", [("executeWithPrefix(", "parseAndExecute(")])
+          patch("ability/MirageAbilities.java", [("executeWithPrefix(", "parseAndExecute(")])
 
-          # Dragon breath is a ParticleType; create its ParticleEffect instance.
+          # Dragon breath needs a concrete ParticleEffect, not the ParticleType.
+          add_import("effect/GemFx.java", "import net.minecraft.particle.ParticleEffect;", "import net.minecraft.particle.DragonBreathParticleEffect;")
           patch("effect/GemFx.java", [
-              ("import net.minecraft.particle.ParticleEffect;", "import net.minecraft.particle.ParticleEffect;\\nimport net.minecraft.particle.DragonBreathParticleEffect;"),
-              ("ParticleTypes.DRAGON_BREATH", "DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0f)"),
+              ("ParticleTypes.DRAGON_BREATH", "DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0f)")
           ])
+          add_import("ability/KragonAbilities.java", "import net.minecraft.particle.ParticleTypes;", "import net.minecraft.particle.DragonBreathParticleEffect;")
           patch("ability/KragonAbilities.java", [
-              ("import net.minecraft.particle.ParticleTypes;", "import net.minecraft.particle.ParticleTypes;\\nimport net.minecraft.particle.DragonBreathParticleEffect;"),
-              ("ParticleTypes.DRAGON_BREATH", "DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0f)"),
+              ("ParticleTypes.DRAGON_BREATH", "DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0f)")
           ])
 
           patch("effect/Props3D.java", [
-              ("1.3f * (1f - phase)", "1.3f * (1f - (float) phase)"),
+              ("1.3f * (1f - phase)", "1.3f * (1f - (float) phase)")
           ])
 
-          # Use the per-player sound packet so only the intended recipient hears this notice.
+          # A direct sound packet preserves the old per-player-only behaviour.
           patch("ritual/RitualManager.java", [
               ("p.playSoundToPlayer(sound, SoundCategory.MASTER, 0.9f, pitch);",
-               "p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket(\\n"
-               "                    net.minecraft.registry.entry.RegistryEntry.of(sound), SoundCategory.MASTER,\\n"
-               "                    p.getX(), p.getY(), p.getZ(), 0.9f, pitch, p.getRandom().nextLong()));"),
+               "p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket(" + chr(10)
+               + "                    net.minecraft.registry.entry.RegistryEntry.of(sound), SoundCategory.MASTER," + chr(10)
+               + "                    p.getX(), p.getY(), p.getZ(), 0.9f, pitch, p.getRandom().nextLong()));")
           ])
 
-          # PositionedSoundInstance.master was removed; use the 1.21.11 constructor.
+          # Replace the removed static sound factory with the current constructor.
+          add_import("client/GodForgedClient.java", "import net.minecraft.client.sound.PositionedSoundInstance;", "import net.minecraft.sound.SoundCategory;")
           patch("client/GodForgedClient.java", [
-              ("import net.minecraft.client.sound.PositionedSoundInstance;", "import net.minecraft.client.sound.PositionedSoundInstance;\\nimport net.minecraft.sound.SoundCategory;"),
               ("PositionedSoundInstance.master(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f + 0.3f * slot, 0.7f)",
                "new PositionedSoundInstance(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.MASTER, 0.9f + 0.3f * slot, 0.7f, net.minecraft.util.math.random.Random.create(), mc.player.getX(), mc.player.getY(), mc.player.getZ())"),
               ("PositionedSoundInstance.master(SoundEvents.BLOCK_DISPENSER_FAIL, 0.7f, 0.6f)",
                "new PositionedSoundInstance(SoundEvents.BLOCK_DISPENSER_FAIL, SoundCategory.MASTER, 0.7f, 0.6f, net.minecraft.util.math.random.Random.create(), mc.player.getX(), mc.player.getY(), mc.player.getZ())"),
           ])
 
+          # LivingEntity no longer exposes PlayerEntity.startGliding().
+          add_import("client/ClientCompat.java", "import net.minecraft.entity.LivingEntity;", "import net.minecraft.entity.EntityPose;")
           patch("client/ClientCompat.java", [
-              ("import net.minecraft.entity.LivingEntity;", "import net.minecraft.entity.LivingEntity;\\nimport net.minecraft.entity.EntityPose;"),
-              ("if (on) e.startGliding();", "if (on) e.setPose(EntityPose.FALL_FLYING);"),
+              ("if (on) e.startGliding();", "if (on) e.setPose(EntityPose.FALL_FLYING);")
           ])
 
-          # ModelPart pivot coordinates are now originX/Y/Z, and ModelTransform.pivot is origin.
+          # ModelPart uses originX/Y/Z now, not pivotX/Y/Z or setPivot().
           model = root / "client/boss/ForgemasterModel.java"
           text = model.read_text()
-          original = text
+          before = text
           text = text.replace("ModelTransform.pivot(", "ModelTransform.origin(")
-          text = text.replace("body.setPivot(0, 8 + bob, 0);", "setOrigin(body, 0, 8 + bob, 0);")
-          text = text.replace("halo.setPivot(0, -15 + bob, 0);", "setOrigin(halo, 0, -15 + bob, 0);")
-          text = text.replace("ringA.setPivot(0, 8 + bob, 0);", "setOrigin(ringA, 0, 8 + bob, 0);")
-          text = text.replace("ringB.setPivot(0, 8 + bob, 0);", "setOrigin(ringB, 0, 8 + bob, 0);")
-          text = text.replace("ringC.setPivot(0, 8 + bob, 0);", "setOrigin(ringC, 0, 8 + bob, 0);")
+          for name, args in [
+              ("body", "0, 8 + bob, 0"),
+              ("halo", "0, -15 + bob, 0"),
+              ("ringA", "0, 8 + bob, 0"),
+              ("ringB", "0, 8 + bob, 0"),
+              ("ringC", "0, 8 + bob, 0"),
+          ]:
+              text = text.replace(name + ".setPivot(" + args + ");", "setOrigin(" + name + ", " + args + ");")
           text = text.replace("crystals[i].setPivot(", "setOrigin(crystals[i], ")
           text = text.replace("frags[i].setPivot(", "setOrigin(frags[i], ")
           text = text.replace("plates[i].setPivot(", "setOrigin(plates[i], ")
           text = text.replace("bp.setPivot(bp.pivotX + dx, bp.pivotY + dy, bp.pivotZ + dz);",
                               "setOrigin(bp, bp.originX + dx, bp.originY + dy, bp.originZ + dz);")
-          helper = """    private static void setOrigin(ModelPart part, float x, float y, float z) {
-              part.originX = x;
-              part.originY = y;
-              part.originZ = z;
-          }
-
-"""
-          marker = "    public ForgemasterModel(ModelPart root) {"
+          helper = ("    private static void setOrigin(ModelPart part, float x, float y, float z) {" + chr(10)
+                    + "        part.originX = x;" + chr(10)
+                    + "        part.originY = y;" + chr(10)
+                    + "        part.originZ = z;" + chr(10)
+                    + "    }" + chr(10) + chr(10))
           if "private static void setOrigin(ModelPart part" not in text:
-              text = text.replace(marker, helper + marker)
-          if text != original:
+              text = text.replace("    public ForgemasterModel(ModelPart root) {", helper + "    public ForgemasterModel(ModelPart root) {")
+          if text != before:
               model.write_text(text)
               print("Patched client/boss/ForgemasterModel.java")
 
@@ -206,10 +210,9 @@ jobs:
           ])
           PY
 
-          # The source's public boss settings are expected to be present before compilation.
           grep -n 'public static .*bossDamage\|public static .*bossHealth\|public static .*shogunHealth' src/main/java/dev/azoolotl/godforged/data/Config.java
-          echo "Remaining obsolete command calls: $(grep -Roh 'executeWithPrefix' src/main/java | wc -l)"
-          echo "Remaining obsolete model pivots: $(grep -Roh 'setPivot\|ModelTransform.pivot\|pivotX\|pivotY\|pivotZ' src/main/java/dev/azoolotl/godforged/client/boss/ForgemasterModel.java | wc -l)"
+          echo "Remaining old command calls: $(grep -Roh 'executeWithPrefix' src/main/java | wc -l)"
+          echo "Remaining old model origins: $(grep -Roh 'setPivot\|ModelTransform.pivot\|pivotX\|pivotY\|pivotZ' src/main/java/dev/azoolotl/godforged/client/boss/ForgemasterModel.java | wc -l)"
 
       - name: Commit imported GODFORGED project to main
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
