@@ -4,7 +4,7 @@ A starter Fabric mod project targeting **Minecraft 1.21.11** and **Java 21**.
 
 ## Build locally
 
-Install a Java 21 JDK, then run:
+Install a **Java 25 JDK** to run the current Fabric Loom build tools. The mod is still compiled to Java 21 bytecode for Minecraft 1.21.11. Then run:
 
 - Windows: `gradlew.bat build`
 - Linux/macOS: `./gradlew build`
@@ -29,7 +29,8 @@ After a successful run, open that run and download the `meoow-mod-...` artifact.
 ## Versions
 
 - Minecraft: 1.21.11
-- Java target: 21
+- Java bytecode target: 21
+- Build JDK: 25 (required by Fabric Loom 1.20-SNAPSHOT)
 - Fabric Loader: 0.20.1
 - Fabric API: 0.141.7+1.21.11
 - Fabric Loom: 1.20-SNAPSHOT
