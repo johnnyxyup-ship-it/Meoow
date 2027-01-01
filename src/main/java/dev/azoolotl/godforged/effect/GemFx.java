@@ -29,7 +29,7 @@ public final class GemFx {
             Map.entry("umbra", new Palette(ParticleTypes.LARGE_SMOKE, ParticleTypes.REVERSE_PORTAL, ParticleTypes.WITCH, 0.55f)),
             Map.entry("glacies", new Palette(ParticleTypes.SNOWFLAKE, ParticleTypes.END_ROD, ParticleTypes.CLOUD, 1.7f)),
             Map.entry("mirage", new Palette(ParticleTypes.WITCH, ParticleTypes.REVERSE_PORTAL, ParticleTypes.END_ROD, 1.0f)),
-            Map.entry("kragon", new Palette(ParticleTypes.FLAME, DragonBreathParticleEffect.of(DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0f), 1.0f), ParticleTypes.SMALL_FLAME, 0.5f)),
+            Map.entry("kragon", new Palette(ParticleTypes.FLAME, DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0f), ParticleTypes.SMALL_FLAME, 0.5f)),
             Map.entry("shogun_blade", new Palette(ParticleTypes.CRIMSON_SPORE, ParticleTypes.SWEEP_ATTACK, ParticleTypes.CRIT, 0.9f)));
 
     private GemFx() {}
