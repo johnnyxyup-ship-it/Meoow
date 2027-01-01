@@ -169,9 +169,10 @@ jobs:
           ])
 
           # LivingEntity no longer exposes PlayerEntity.startGliding().
-          add_import("client/ClientCompat.java", "import net.minecraft.entity.LivingEntity;", "import net.minecraft.entity.EntityPose;")
+          add_import("client/ClientCompat.java", "import net.minecraft.client.world.ClientWorld;", "import net.minecraft.entity.EntityPose;")
           patch("client/ClientCompat.java", [
-              ("if (on) e.startGliding();", "if (on) e.setPose(EntityPose.FALL_FLYING);")
+              ("if (on) e.startGliding();", "if (on) e.setPose(EntityPose.GLIDING);"),
+              ("EntityPose.FALL_FLYING", "EntityPose.GLIDING")
           ])
 
           # ModelPart uses originX/Y/Z now, not pivotX/Y/Z or setPivot().
