@@ -116,7 +116,7 @@ jobs:
               text = path.read_text()
               before = text
               for name in names:
-                  pattern = r"\\b" + re.escape(name) + r"\\.getEntityPos\\(\\)"
+                  pattern = r"\b" + re.escape(name) + r"\.getEntityPos\(\)"
                   text = re.sub(pattern, name + ".getPos()", text)
               if text != before:
                   path.write_text(text)
@@ -131,7 +131,7 @@ jobs:
           for rel in ["entity/boss/ForgemasterEntity.java", "entity/boss/LastShogunEntity.java"]:
               path = root / rel
               text = path.read_text()
-              text = re.sub(r"(?<![\\w.])Config\\.", "dev.azoolotl.godforged.data.Config.", text)
+              text = re.sub(r"(?<![\w.])Config\.", "dev.azoolotl.godforged.data.Config.", text)
               path.write_text(text)
 
           patch("effect/Disp.java", [("executeWithPrefix(", "parseAndExecute(")])
