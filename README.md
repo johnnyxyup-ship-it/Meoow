@@ -4,13 +4,12 @@ A starter Fabric mod project targeting **Minecraft 1.21.11** and **Java 21**.
 
 ## Build locally
 
-Install a Java 21 JDK and Gradle 9.9.4, then run:
+Install a Java 21 JDK, then run:
 
-```sh
-gradle build
-```
+- Windows: `gradlew.bat build`
+- Linux/macOS: `./gradlew build`
 
-The compiled mod JAR is written to `build/libs/`. The regular mod JAR is the one without `-sources` in its filename.
+The first run downloads the pinned Gradle distribution automatically. The compiled mod JAR is written to `build/libs/`. The regular mod JAR is the one without `-sources` in its filename.
 
 ## Add your mod source code
 
@@ -34,3 +33,4 @@ After a successful run, open that run and download the `meoow-mod-...` artifact.
 - Fabric Loader: 0.20.1
 - Fabric API: 0.141.7+1.21.11
 - Fabric Loom: 1.20-SNAPSHOT
+- Gradle: 9.9.4
