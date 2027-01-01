@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "meoow",
+  "version": "1.0.0",
+  "name": "Meoow",
+  "description": "A Fabric mod for Minecraft 1.21.11.",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.johnnyxyup.meoow.Meoow"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
