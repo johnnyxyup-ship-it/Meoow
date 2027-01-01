@@ -65,6 +65,16 @@ jobs:
           echo "Mod entrypoint:"
           grep -n '"main"\|"client"\|"minecraft"\|"java"' src/main/resources/fabric.mod.json
 
+      - name: Apply Minecraft 1.21.11 source compatibility fixes
+        shell: bash
+        run: |
+          set -euo pipefail
+          find src/main/java -name '*.java' -print0 | xargs -0 sed -i 's/getPos()/getEntityPos()/g'
+          sed -i 's/setFlag(/setBossFlag(/g' src/main/java/dev/azoolotl/godforged/entity/boss/ForgemasterEntity.java
+          echo "Entity position calls updated: $(grep -Roh 'getEntityPos()' src/main/java | wc -l)"
+          echo "Legacy entity position calls remaining: $(grep -Roh 'getPos()' src/main/java | wc -l)"
+          grep -n 'bossDamage\|bossHealth\|bossPlayerScaling\|damageScale' src/main/java/dev/azoolotl/godforged/data/Config.java
+
       - name: Commit imported GODFORGED project to main
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         shell: bash
@@ -74,7 +84,7 @@ jobs:
           if ! git diff --cached --quiet; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Import GODFORGED source project"
+            git commit -m "Import and patch GODFORGED 1.21.11 sources"
             git push origin HEAD:main
           fi
 
