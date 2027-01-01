@@ -107,7 +107,7 @@ public final class ShogunAbilities {
                 Vec3d s = p.getEntityPos().add(0, h, 0);
                 HitResult r = w.raycast(new RaycastContext(s, s.add(dir.multiply(MAX + 0.6)),
                         RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
-                if (r.getType() != HitResult.Type.MISS) best = Math.min(best, Math.max(0, r.getEntityPos().distanceTo(s) - 0.6));
+                if (r.getType() != HitResult.Type.MISS) best = Math.min(best, Math.max(0, r.getPos().distanceTo(s) - 0.6));
             }
             return best;
         }

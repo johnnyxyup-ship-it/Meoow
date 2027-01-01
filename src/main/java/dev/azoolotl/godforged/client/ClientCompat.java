@@ -9,7 +9,7 @@ public final class ClientCompat {
 
     /** Client-local elytra flight pose (sets/clears the gliding flag on the client entity only). */
     public static void setGliding(net.minecraft.entity.LivingEntity e, boolean on) {
-        if (on) e.startGliding();
+        if (on) e.setPose(EntityPose.FALL_FLYING);
         else e.stopGliding();
     }
 

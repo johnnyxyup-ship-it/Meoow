@@ -16,6 +16,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.DragonBreathParticleEffect;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvents;
@@ -231,7 +232,7 @@ public final class KragonAbilities {
                     Combat.hit(p, e, 8f);
                     Compat.ignite(e, 4);
                 }
-                Fx.sphere(w, ParticleTypes.DRAGON_BREATH, target.getEntityPos().add(0, 0.6, 0), 1.6, 18);
+                Fx.sphere(w, DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0f), target.getEntityPos().add(0, 0.6, 0), 1.6, 18);
                 Compat.sound(w, mouth, SoundEvents.ENTITY_ENDER_DRAGON_SHOOT, 1.5f, 0.8f);
             }
         }

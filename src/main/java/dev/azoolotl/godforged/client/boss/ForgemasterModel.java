@@ -60,7 +60,7 @@ public class ForgemasterModel extends EntityModel<ForgemasterRenderState> {
     }
 
     private static ModelPartData group(ModelPartData parent, String name, float px, float py, float pz) {
-        return parent.addChild(name, ModelPartBuilder.create(), ModelTransform.pivot(px, py, pz));
+        return parent.addChild(name, ModelPartBuilder.create(), ModelTransform.origin(px, py, pz));
     }
 
     private static void ring(ModelPartData root, String name, float radius, int segments, float tilt, int runeBlocks) {
@@ -195,6 +195,12 @@ public class ForgemasterModel extends EntityModel<ForgemasterRenderState> {
         ModelPart p = root;
         for (String s : path.split("/")) p = p.getChild(s);
         return p;
+    }
+
+    private static void setOrigin(ModelPart part, float x, float y, float z) {
+        part.originX = x;
+        part.originY = y;
+        part.originZ = z;
     }
 
     public ForgemasterModel(ModelPart root) {
@@ -497,7 +503,7 @@ public class ForgemasterModel extends EntityModel<ForgemasterRenderState> {
 
         // ---- apply: torso and head
         float jx = shake > 0 ? (float) Math.sin(t * 2.3f) * shake : 0, jz = shake > 0 ? (float) Math.cos(t * 2.9f) * shake : 0;
-        body.setPivot(0, 8 + bob, 0);
+        setOrigin(body, 0, 8 + bob, 0);
         body.yaw = bodyYaw + jx;
         body.pitch = bodyPitch + jz;
         body.roll = jx * 0.5f;
@@ -532,13 +538,13 @@ public class ForgemasterModel extends EntityModel<ForgemasterRenderState> {
         }
 
         // ---- halo, rings, wings
-        halo.setPivot(0, -15 + bob, 0);
+        setOrigin(halo, 0, -15 + bob, 0);
         halo.yaw = t * 0.04f;
         halo.xScale = halo.yScale = halo.zScale = haloScale * (1f + 0.04f * (float) Math.sin(t * 0.2f));
         float spin = 0.02f * (1 + 0.7f * (phase - 1)) * ringSpin;
-        ringA.setPivot(0, 8 + bob, 0);
-        ringB.setPivot(0, 8 + bob, 0);
-        ringC.setPivot(0, 8 + bob, 0);
+        setOrigin(ringA, 0, 8 + bob, 0);
+        setOrigin(ringB, 0, 8 + bob, 0);
+        setOrigin(ringC, 0, 8 + bob, 0);
         ringA.yaw = t * spin * 1.5f;
         ringB.yaw = -t * spin;
         ringC.yaw = t * spin * 0.7f;
@@ -555,15 +561,15 @@ public class ForgemasterModel extends EntityModel<ForgemasterRenderState> {
         // ---- orbiting crystal clusters, shards and plates
         for (int i = 0; i < 6; i++) {
             float a = t * 0.03f * crystalSpeed * (1 + 0.5f * phase) + i * (float) Math.PI / 3f;
-            crystals[i].setPivot((float) Math.cos(a) * crystalR, 8 + bob + (float) Math.sin(t * 0.07 + i) * 3f, (float) Math.sin(a) * crystalR);
+            setOrigin(crystals[i], (float) Math.cos(a) * crystalR, 8 + bob + (float) Math.sin(t * 0.07 + i) * 3f, (float) Math.sin(a) * crystalR);
             crystals[i].yaw = -a;
             crystals[i].roll = (float) Math.sin(t * 0.05 + i) * 0.2f;
             float b2 = -t * 0.045f + i * (float) Math.PI / 3f;
-            frags[i].setPivot((float) Math.cos(b2) * 10f, 4 + bob + (float) Math.sin(t * 0.09 + i * 2) * 4f, (float) Math.sin(b2) * 10f);
+            setOrigin(frags[i], (float) Math.cos(b2) * 10f, 4 + bob + (float) Math.sin(t * 0.09 + i * 2) * 4f, (float) Math.sin(b2) * 10f);
             frags[i].yaw = b2;
             frags[i].pitch = t * 0.05f + i;
             float b3 = t * 0.03f + i * (float) Math.PI / 3f + 0.5f;
-            plates[i].setPivot((float) Math.cos(b3) * 14f, 2 + bob + (float) Math.sin(t * 0.06 + i) * 5f, (float) Math.sin(b3) * 14f);
+            setOrigin(plates[i], (float) Math.cos(b3) * 14f, 2 + bob + (float) Math.sin(t * 0.06 + i) * 5f, (float) Math.sin(b3) * 14f);
             plates[i].yaw = -b3;
             plates[i].pitch = 0.4f * (float) Math.sin(t * 0.05 + i);
         }
@@ -573,7 +579,7 @@ public class ForgemasterModel extends EntityModel<ForgemasterRenderState> {
             for (int i = 0; i < breakable.size(); i++) {
                 ModelPart bp = breakable.get(i);
                 float dx = (float) Math.cos(i * 2.4) * disassemble, dy = (-0.3f + 0.7f * (float) Math.sin(i * 1.3)) * disassemble, dz = (float) Math.sin(i * 2.4) * disassemble;
-                bp.setPivot(bp.pivotX + dx, bp.pivotY + dy, bp.pivotZ + dz);
+                setOrigin(bp, bp.originX + dx, bp.originY + dy, bp.originZ + dz);
                 bp.pitch += disassemble * 0.05f * (1 + i % 3);
                 bp.roll += disassemble * 0.04f * (1 + i % 2);
             }

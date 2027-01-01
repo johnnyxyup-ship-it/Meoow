@@ -37,7 +37,7 @@ public final class Disp {
                 + ",interpolation_duration:" + interpTicks + ",brightness:{sky:15,block:15},shadow_radius:0f,"
                 + "transformation:{translation:[0f,0f,0f],left_rotation:[0f,0f,0f,1f],scale:[0.001f,0.001f,0.001f],right_rotation:[0f,0f,0f,1f]}}";
         MinecraftServer server = w.getServer();
-        server.getCommandManager().executeWithPrefix(server.getCommandSource().withWorld(w).withSilent(),
+        server.getCommandManager().parseAndExecute(server.getCommandSource().withWorld(w).withSilent(),
                 String.format(Locale.ROOT, "summon minecraft:item_display %.4f %.4f %.4f %s", pos.x, pos.y, pos.z, nbt));
         Entity e = w.getEntity(id);
         if (e instanceof DisplayEntity.ItemDisplayEntity d) return d;

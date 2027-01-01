@@ -213,7 +213,7 @@ public class ForgemasterEntity extends HostileEntity {
 
     /** Scales a base damage value by the configured boss damage and by the number of players. */
     public float d(float base) {
-        return (float) (base * (Config.bossDamage / 12.0) * scaleDamage);
+        return (float) (base * (dev.azoolotl.godforged.data.Config.bossDamage / 12.0) * scaleDamage);
     }
 
     public void hurt(ServerPlayerEntity p, float amount, boolean magic) {
@@ -258,13 +258,13 @@ public class ForgemasterEntity extends HostileEntity {
     public void begin(Encounter enc, int playerCount) {
         this.encounter = enc;
         int n = Math.max(1, Math.min(6, playerCount));
-        double hp = Config.bossHealth * (1.0 + Config.bossPlayerScaling * (n - 1));
-        scaleDamage = 1.0 + 0.25 * (n - 1) * Math.min(1.0, Config.bossPlayerScaling * 2);
+        double hp = dev.azoolotl.godforged.data.Config.bossHealth * (1.0 + dev.azoolotl.godforged.data.Config.bossPlayerScaling * (n - 1));
+        scaleDamage = 1.0 + 0.25 * (n - 1) * Math.min(1.0, dev.azoolotl.godforged.data.Config.bossPlayerScaling * 2);
         Compat.setBase(this, EntityAttributes.MAX_HEALTH, hp);
-        Compat.setBase(this, EntityAttributes.MOVEMENT_SPEED, Config.bossMoveSpeed);
-        Compat.setBase(this, EntityAttributes.ATTACK_DAMAGE, Config.bossDamage);
-        Compat.setBase(this, EntityAttributes.ARMOR, Config.bossArmor); // invisible full iron set
-        Compat.setBase(this, EntityAttributes.KNOCKBACK_RESISTANCE, Config.bossKnockbackResistance);
+        Compat.setBase(this, EntityAttributes.MOVEMENT_SPEED, dev.azoolotl.godforged.data.Config.bossMoveSpeed);
+        Compat.setBase(this, EntityAttributes.ATTACK_DAMAGE, dev.azoolotl.godforged.data.Config.bossDamage);
+        Compat.setBase(this, EntityAttributes.ARMOR, dev.azoolotl.godforged.data.Config.bossArmor); // invisible full iron set
+        Compat.setBase(this, EntityAttributes.KNOCKBACK_RESISTANCE, dev.azoolotl.godforged.data.Config.bossKnockbackResistance);
         setHealth((float) hp);
     }
 
@@ -341,8 +341,8 @@ public class ForgemasterEntity extends HostileEntity {
      * does not apply to damage that bypasses enchantments.
      */
     private float protectionMultiplier(DamageSource source) {
-        if (Config.bossProtectionLevel <= 0 || source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_ENCHANTMENTS)) return 1f;
-        int epf = Math.min(20, 4 * Config.bossProtectionLevel);
+        if (dev.azoolotl.godforged.data.Config.bossProtectionLevel <= 0 || source.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_ENCHANTMENTS)) return 1f;
+        int epf = Math.min(20, 4 * dev.azoolotl.godforged.data.Config.bossProtectionLevel);
         return 1f - epf * 0.04f;
     }
 
@@ -381,7 +381,7 @@ public class ForgemasterEntity extends HostileEntity {
             case IDLE -> tickIdle(w);
             case ATTACK -> tickAttack(w);
             case RECOVER -> {
-                moveTowards(hoverGoal(null), Config.bossMoveSpeed * 0.3);
+                moveTowards(hoverGoal(null), dev.azoolotl.godforged.data.Config.bossMoveSpeed * 0.3);
                 if (stateTick >= recoverLen) enter(State.IDLE);
             }
         }
@@ -462,7 +462,7 @@ public class ForgemasterEntity extends HostileEntity {
     private void tickIdle(ServerWorld w) {
         ServerPlayerEntity t = target();
         faceTarget();
-        moveTowards(hoverGoal(t), Config.bossMoveSpeed * (getPhase() == 1 ? 0.5 : 0.7));
+        moveTowards(hoverGoal(t), dev.azoolotl.godforged.data.Config.bossMoveSpeed * (getPhase() == 1 ? 0.5 : 0.7));
         int gcd = getPhase() == 1 ? 60 : getPhase() == 2 ? 40 : 28; // attack frequency rises with each phase
         if (players.isEmpty() || stateTick < gcd) return;
         BossAttack next = pickAttack();

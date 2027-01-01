@@ -605,7 +605,7 @@ public final class Props3D {
             for (int i = 0; i < motes.size(); i++) {                                // a faster inner swirl of sparks
                 double phase = (t * 0.08 + i * 0.1) % 1.0;
                 double r = 5.0 * (1 - phase) + 0.4, a = -i * 0.63 - t * 0.35 - phase * 6.0;
-                motes.get(i).pose(c.add(Math.cos(a) * r, (phase - 0.5) * 1.4, Math.sin(a) * r), t * 20f, t * 11f, 0, 1.3f * (1f - phase) * g, 1);
+                motes.get(i).pose(c.add(Math.cos(a) * r, (phase - 0.5) * 1.4, Math.sin(a) * r), t * 20f, t * 11f, 0, 1.3f * (1f - (float) phase) * g, 1);
             }
             return false;
         });

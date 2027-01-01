@@ -22,6 +22,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.sound.PositionedSoundInstance;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
@@ -86,7 +87,7 @@ public class GodForgedClient implements ClientModInitializer {
             Gem gem = blade ? dev.azoolotl.godforged.gem.ShogunBlade.GEM : Gems.get(key.substring(0, colon));
             if (gem == null || (!blade && !Gems.carries(mc.player, gem.id))) continue;
             int slot = "2".equals(key.substring(colon + 1)) ? 2 : 1;
-            mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f + 0.3f * slot, 0.7f));
+            mc.getSoundManager().play(new PositionedSoundInstance(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.MASTER, 0.9f + 0.3f * slot, 0.7f, net.minecraft.util.math.random.Random.create(), mc.player.getX(), mc.player.getY(), mc.player.getZ()));
             mc.player.sendMessage(Text.literal(gem.ability(slot).name() + " ready").formatted(Formatting.GREEN), true);
         }
     }
@@ -109,7 +110,7 @@ public class GodForgedClient implements ClientModInitializer {
         Ability ability = gem.ability(s);
         long remaining = ClientCooldowns.remaining(gem.id + ":" + s, mc.world.getTime());
         if (remaining > 0) {
-            mc.getSoundManager().play(PositionedSoundInstance.master(SoundEvents.BLOCK_DISPENSER_FAIL, 0.7f, 0.6f));
+            mc.getSoundManager().play(new PositionedSoundInstance(SoundEvents.BLOCK_DISPENSER_FAIL, SoundCategory.MASTER, 0.7f, 0.6f, net.minecraft.util.math.random.Random.create(), mc.player.getX(), mc.player.getY(), mc.player.getZ()));
             mc.player.sendMessage(Text.literal(ability.name() + " ready in " + ((remaining + 19) / 20) + "s")
                     .formatted(Formatting.RED), true);
             return;

@@ -557,7 +557,9 @@ public final class RitualManager {
             p.sendMessage(Text.literal("Time Remaining: ").formatted(Formatting.GRAY).append(Text.literal(clock(remain)).formatted(Formatting.YELLOW, Formatting.BOLD)), false);
             p.sendMessage(Text.literal("Divine disturbance: " + gem.displayName() + " at " + r.x + ", " + r.y + ", " + r.z + " [" + prettyDim(r.dim) + "]")
                     .formatted(Formatting.RED, Formatting.BOLD), true);
-            p.playSoundToPlayer(sound, SoundCategory.MASTER, 0.9f, pitch);
+            p.networkHandler.sendPacket(new net.minecraft.network.packet.s2c.play.PlaySoundS2CPacket(
+                    net.minecraft.registry.entry.RegistryEntry.of(sound), SoundCategory.MASTER,
+                    p.getX(), p.getY(), p.getZ(), 0.9f, pitch, p.getRandom().nextLong()));
         }
     }
 }

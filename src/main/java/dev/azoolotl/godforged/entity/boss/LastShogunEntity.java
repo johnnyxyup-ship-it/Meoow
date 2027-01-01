@@ -105,7 +105,7 @@ public class LastShogunEntity extends HostileEntity {
 
     /** @return an error message, or null on success. */
     public static String summon(ServerWorld w, Vec3d at) {
-        if (!Config.bossEnabled) return "Bosses are disabled in the config.";
+        if (!dev.azoolotl.godforged.data.Config.bossEnabled) return "Bosses are disabled in the config.";
         for (Entity e : w.iterateEntities()) if (e instanceof LastShogunEntity s && s.isAlive()) return "The Last Shogun is already present in this dimension.";
         LastShogunEntity s = ModEntities.SHOGUN.create(w, net.minecraft.entity.SpawnReason.COMMAND);
         if (s == null) return "Could not create the Shogun.";
@@ -113,9 +113,9 @@ public class LastShogunEntity extends HostileEntity {
         int n = 0; // like the Forgemaster: more fighters, a tougher Shogun
         for (ServerPlayerEntity pl : w.getPlayers()) if (pl.isAlive() && !pl.isSpectator() && pl.squaredDistanceTo(at) < 48 * 48) n++;
         n = Math.max(1, Math.min(6, n));
-        double hp = Config.shogunHealth * (1 + Config.bossPlayerScaling * (n - 1));
+        double hp = dev.azoolotl.godforged.data.Config.shogunHealth * (1 + dev.azoolotl.godforged.data.Config.bossPlayerScaling * (n - 1));
         s.getAttributeInstance(EntityAttributes.MAX_HEALTH).setBaseValue(hp);
-        s.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE).setBaseValue(Config.shogunDamage * (1 + 0.5 * Config.bossPlayerScaling * (n - 1)));
+        s.getAttributeInstance(EntityAttributes.ATTACK_DAMAGE).setBaseValue(dev.azoolotl.godforged.data.Config.shogunDamage * (1 + 0.5 * dev.azoolotl.godforged.data.Config.bossPlayerScaling * (n - 1)));
         s.setHealth((float) hp);
         w.spawnEntity(s);
         return null;
@@ -174,7 +174,7 @@ public class LastShogunEntity extends HostileEntity {
     }
 
     private float dmg(float mult) {
-        return (float) (getAttributeValue(EntityAttributes.ATTACK_DAMAGE) * mult * Config.damageScale);
+        return (float) (getAttributeValue(EntityAttributes.ATTACK_DAMAGE) * mult * dev.azoolotl.godforged.data.Config.damageScale);
     }
 
     private void strike(ServerPlayerEntity p, float amount, double horizontal, double vertical) {
@@ -631,7 +631,7 @@ public class LastShogunEntity extends HostileEntity {
     private Vec3d groundAt(ServerWorld w, Vec3d at) {
         net.minecraft.util.hit.HitResult r = w.raycast(new net.minecraft.world.RaycastContext(at.add(0, 4, 0), at.add(0, -10, 0),
                 net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, this));
-        return r.getType() == net.minecraft.util.hit.HitResult.Type.MISS ? at : r.getEntityPos();
+        return r.getType() == net.minecraft.util.hit.HitResult.Type.MISS ? at : r.getPos();
     }
 
     // ------------------------------------------------------------------ damage rules
@@ -743,7 +743,7 @@ public class LastShogunEntity extends HostileEntity {
         CameraFx.shake(w, getEntityPos(), 40, 1.2f, 12, 0f);
         List<ServerPlayerEntity> winners = new ArrayList<>();
         for (ServerPlayerEntity p : w.getPlayers()) if (damageBy.containsKey(p.getUuid())) winners.add(p);
-        if (Config.shogunOathPerPlayer && !winners.isEmpty()) {
+        if (dev.azoolotl.godforged.data.Config.shogunOathPerPlayer && !winners.isEmpty()) {
             for (ServerPlayerEntity p : winners) {
                 GemGuard.give(p, new ItemStack(ModItems.SHOGUNS_OATH));
                 Msg.chat(p, "Shogun's Oath is yours. Right-click it to take the Shogun Blade.");

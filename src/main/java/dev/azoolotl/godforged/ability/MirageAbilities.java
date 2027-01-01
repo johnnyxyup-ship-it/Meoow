@@ -165,7 +165,7 @@ public final class MirageAbilities {
                     continue;
                 }
                 if (profile != null) { // the owner's skin, handed over with its textures so nothing has to be looked up
-                    server.getCommandManager().executeWithPrefix(server.getCommandSource().withSilent(),
+                    server.getCommandManager().parseAndExecute(server.getCommandSource().withSilent(),
                             "data merge entity " + clone.getUuid() + " {profile:" + profile + ",hide_description:1b}");
                 }
                 clones.add(clone);
@@ -204,7 +204,7 @@ public final class MirageAbilities {
         private double groundY(ServerWorld w, double x, double y, double z, Entity ref) {
             HitResult hit = w.raycast(new RaycastContext(new Vec3d(x, y + 2.5, z), new Vec3d(x, y - 6, z),
                     RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, ref));
-            return hit.getType() == HitResult.Type.MISS ? y : hit.getEntityPos().y;
+            return hit.getType() == HitResult.Type.MISS ? y : hit.getPos().y;
         }
 
         @Override

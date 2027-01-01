@@ -44,7 +44,7 @@ public final class CataclysmAbilities {
         Vec3d from = new Vec3d(target.getX(), target.getY() + 1.5, target.getZ());
         HitResult ceiling = w.raycast(new RaycastContext(from, new Vec3d(from.x, planeY + 1.5, from.z),
                 RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
-        if (ceiling.getType() != HitResult.Type.MISS) planeY = Math.max(target.getY() + 3, ceiling.getEntityPos().y - 1.4);
+        if (ceiling.getType() != HitResult.Type.MISS) planeY = Math.max(target.getY() + 3, ceiling.getPos().y - 1.4);
         Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_ITEM_BREAK, 1.4f, 1.0f); // the rod-snap cue
         Scheduler.add(p.getUuid(), new Orbital(p.getUuid(), new Vec3d(target.getX(), planeY, target.getZ()), target.getY() + 0.5), false);
         return true;
@@ -150,9 +150,9 @@ public final class CataclysmAbilities {
                             RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, b.tnt));
                     if (hit.getType() != HitResult.Type.MISS || k > 100) {
                         if (hit.getType() != HitResult.Type.MISS) {
-                            b.x = hit.getEntityPos().x;
-                            b.y = hit.getEntityPos().y;
-                            b.z = hit.getEntityPos().z;
+                            b.x = hit.getPos().x;
+                            b.y = hit.getPos().y;
+                            b.z = hit.getPos().z;
                         } else {
                             b.x = nx;
                             b.y = ny;
@@ -234,7 +234,7 @@ public final class CataclysmAbilities {
             return false;
         }
         Compat.sound(w, p.getEntityPos(), SoundEvents.ENTITY_ITEM_BREAK, 1.4f, 1.0f); // the rod-snap cue
-        Scheduler.add(p.getUuid(), new StabShot(p.getUuid(), hit.getEntityPos()), false);
+        Scheduler.add(p.getUuid(), new StabShot(p.getUuid(), hit.getPos()), false);
         return true;
     }
 

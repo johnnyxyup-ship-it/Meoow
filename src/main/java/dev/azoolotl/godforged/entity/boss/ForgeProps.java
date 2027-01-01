@@ -46,7 +46,7 @@ public final class ForgeProps {
                     if (near != null) Props3D.swordSlash(w, near.getEntityPos().add(0, 1, 0), Props3D.yawOf(near.getEntityPos().subtract(at)), "hammer_forge", "crescent_forge", 2.6f, 25f);
                 }
                 case BossAttack.PULSE -> Props3D.decalRing(w, at.add(0, -b.getHeight() * 0.0, 0), "ring_forge", 2f, 15f, 16, 6);
-                case BossAttack.ORBS -> Props3D.orbitAround(w, b::getPos, "orb_forge", 6, 4.5, 3.0, 50, 0.16, 1.3f);
+                case BossAttack.ORBS -> Props3D.orbitAround(w, b::getEntityPos, "orb_forge", 6, 4.5, 3.0, 50, 0.16, 1.3f);
                 case BossAttack.SEAL -> {
                     for (ServerPlayerEntity p : ps) Props3D.decalRing(w, p.getEntityPos(), "sigil_forge", 7f, 4f, 40, 14);
                 }

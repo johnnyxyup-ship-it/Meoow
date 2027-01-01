@@ -79,6 +79,6 @@ public final class Targeting {
         Vec3d end = eye.add(p.getRotationVector().multiply(dist));
         HitResult h = Compat.world(p).raycast(new RaycastContext(eye, end,
                 RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p));
-        return h.getType() == HitResult.Type.MISS ? end : h.getEntityPos();
+        return h.getType() == HitResult.Type.MISS ? end : h.getPos();
     }
 }
