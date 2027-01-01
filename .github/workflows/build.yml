@@ -83,7 +83,7 @@ jobs:
           from pathlib import Path
           import re
 
-          root = Path("src/main/java")
+          root = Path("src/main/java/dev/azoolotl/godforged")
 
           def patch(rel, pairs):
               path = root / rel
